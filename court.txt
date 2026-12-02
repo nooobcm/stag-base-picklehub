@@ -1,0 +1,82 @@
+# Adjustment: Separate Special Rates for Each Court
+
+Update the Scheduled Special Court Rates feature so that Court 1 and Court 2 have completely independent pricing schedules.
+
+## 1. Separate Court Settings
+
+In Admin Settings → Special Court Rates, display two separate sections or tabs:
+
+### Court 1
+- Normal hourly rate: ₱250/hour.
+- Admin can create, edit, enable, disable, and delete special-rate schedules for Court 1.
+- Each schedule has its own date range, time range, and special hourly price.
+
+### Court 2
+- Normal hourly rate: ₱350/hour.
+- Admin can create, edit, enable, disable, and delete special-rate schedules for Court 2.
+- Each schedule has its own date range, time range, and special hourly price.
+
+Do not combine the two courts into one special-rate configuration. Each court must have independent schedules.
+
+## 2. Example
+
+The admin creates these schedules:
+
+| Setting | Court 1 | Court 2 |
+|---|---|---|
+| Start date | December 2 | December 3 |
+| End date | December 7 | December 5 |
+| Start time | 8:00 AM | 10:00 AM |
+| End time | 1:00 PM | 3:00 PM |
+| Special rate | ₱150/hour | ₱200/hour |
+
+Expected behavior:
+
+- Court 1 charges ₱150/hour from December 2–7, between 8 AM and 1 PM.
+- Court 2 charges ₱200/hour from December 3–5, between 10 AM and 3 PM.
+- Outside each court's respective schedule, its normal hourly rate automatically applies.
+- Changing Court 1's special rate must never affect Court 2's pricing.
+
+## 3. Booking Page Pricing
+
+When customers select a court, retrieve the applicable special rate for that specific court.
+
+Examples:
+
+- Customer selects Court 1 during its promotion: ₱150/hour.
+- Customer selects Court 2 during its promotion: ₱200/hour.
+- Customer selects Court 1 outside its promotion: ₱250/hour.
+- Customer selects Court 2 outside its promotion: ₱350/hour.
+
+If a booking selects both courts, calculate each court's fee independently and add them together.
+
+If a booking crosses a special-rate time boundary, calculate the applicable price separately for each time segment and each selected court.
+
+## 4. Database and Validation
+
+- Store special rates with an explicit court identifier.
+- Validate overlapping schedules independently per court.
+- A Court 1 schedule must not block a Court 2 schedule, even if their dates and times overlap.
+- Prevent conflicting active schedules for the same court.
+- Calculate prices using trusted backend/database logic.
+- Preserve the actual applied price breakdown in the booking record.
+
+## 5. Preserve Existing Functionality
+
+Ensure compatibility with:
+- Existing two-court booking system.
+- One parent booking when both courts are selected.
+- Cash and GCash payments.
+- Deposits and partial payments.
+- Additional balance payments.
+- 10-minute booking holds.
+- Admin approval and cancellation.
+- Admin reports and historical booking records.
+
+Do not modify the normal court rates.
+
+## 6. Development Instructions
+
+Inspect the existing implementation before making changes. Present the proposed database changes, UI changes, pricing logic, and affected files first.
+
+Do not modify files, create migrations, or deploy anything until I approve the implementation plan.
