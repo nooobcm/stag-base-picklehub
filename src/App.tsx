@@ -76,7 +76,16 @@ export default function App() {
   const configured = Boolean(supabase)
   async function refreshCourtRates(){if(!supabase)return;const [{data:courts},{data:schedules}]=await Promise.all([supabase.from('courts').select('id,hourly_rate').in('id',[1,2]),supabase.from('special_court_rates').select('id,court_id,start_date,end_date,start_hour,end_hour,hourly_rate,enabled')]);if(courts){const values={1:250,2:350};for(const court of courts)values[court.id as 1|2]=Number(court.hourly_rate)||values[court.id as 1|2];setCourtRates(values)}if(schedules)setSpecialCourtRates(schedules as SpecialCourtRate[])}
   useEffect(()=>{void refreshCourtRates()},[])
-  useEffect(()=>{if(!supabase)return;const channel=supabase.channel('special-court-rate-refresh').on('postgres_changes',{event:'*',schema:'public',table:'special_court_rates'},()=>void refreshCourtRates()).subscribe();return()=>{void supabase?.removeChannel(channel)}},[])
+  useEffect(()=>{
+    if(!supabase)return
+    let active=true
+    const sync=()=>{if(active&&document.visibilityState==='visible')void refreshCourtRates()}
+    const channel=supabase.channel('special-court-rate-refresh').on('postgres_changes',{event:'*',schema:'public',table:'special_court_rates'},sync).subscribe()
+    const fallback=window.setInterval(sync,30000)
+    window.addEventListener('focus',sync)
+    document.addEventListener('visibilitychange',sync)
+    return()=>{active=false;window.clearInterval(fallback);window.removeEventListener('focus',sync);document.removeEventListener('visibilitychange',sync);void supabase?.removeChannel(channel)}
+  },[])
   useEffect(()=>{
     const preventMobileDrag=(event:DragEvent)=>{if(window.matchMedia('(max-width: 768px)').matches)event.preventDefault()}
     document.addEventListener('dragstart',preventMobileDrag)
