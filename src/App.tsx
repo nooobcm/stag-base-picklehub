@@ -332,6 +332,7 @@ function BookingPage() {
  const [paddleAvailabilityLoading,setPaddleAvailabilityLoading]=useState(true)
  const [paddleAvailabilityError,setPaddleAvailabilityError]=useState(false)
  const [agreed,setAgreed]=useState(false)
+ const [bookingAttempted,setBookingAttempted]=useState(false)
  const [showSummary,setShowSummary]=useState(false)
  const [draftHold,setDraftHold]=useState<{id:string;access_token:string}|null>(null)
  const [error,setError]=useState('')
@@ -352,6 +353,7 @@ function BookingPage() {
  const emailIsValid=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim())
  const phoneDigits=contact.phone.replace(/\D/g,'')
  const phoneIsValid=phoneDigits.length===11
+ const contactFieldErrors={name:contact.name.trim()?'':'Enter your full name or club name.',email:emailIsValid?'':'Enter a valid email address, such as you@example.com.',phone:phoneIsValid?'':'Enter a valid number with exactly 11 digits.',agreement:agreed?'':'Please accept the booking agreement to continue.'}
 
  useEffect(()=>{
    if(!supabase)return
@@ -473,14 +475,13 @@ function BookingPage() {
    setSelected({1:[],2:[]})
    setContact({name:'',email:'',phone:''})
    setAgreed(false)
+   setBookingAttempted(false)
    setShowSummary(false)
    setDraftHold(null)
  }
 
- async function book(){   setError('')
-   if(!contact.name.trim()){setError('Enter your name.');return}
-   if(!contact.email.trim()||!emailIsValid){setError('Enter a valid email address, such as you@example.com.');return}
-   if(!phoneIsValid){setError('Enter a valid phone number with exactly 11 digits.');return}
+ async function book(){   setBookingAttempted(true);setError('')
+   if(contactFieldErrors.name||contactFieldErrors.email||contactFieldErrors.phone||contactFieldErrors.agreement)return
    if(!supabase){setError('Connect Supabase before placing a reservation.');return}
    if(!draftHold){setError('Select Continue booking to reserve these times first.');return}
    setBusy(true)
@@ -512,10 +513,10 @@ function BookingPage() {
        {[1,2].filter(court=>counts[court]>0).map(court=><div className="dual-booking-summary" key={court}><b>{court===1?'The Basic · Court 1':'The Pro · Court 2'}</b><div className="court-summary-row"><span>Court Time:</span><strong>{slotRanges(selected[court])}</strong></div><div className="court-summary-row"><span>Court Fee:</span><strong>{courtRateGroups(court,date,selected[court],rateFor).map(group=><span key={group.rate}>{peso(group.rate)}/hour × {group.hours.length} hour{group.hours.length===1?'':'s'} ({slotRanges(group.hours)})</span>)}</strong></div><div className="court-summary-row court-summary-subtotal"><span>Total:</span><strong>{peso(courtRateGroups(court,date,selected[court],rateFor).reduce((sum,group)=>sum+group.subtotal,0))}</strong></div></div>)}
        <section className="paddle-rental-summary" aria-label="Optional paddle rental"><div className="paddle-rental-heading"><div><b>Paddle rental <span>Optional</span></b><small>₱50 for the first hour, then ₱25 per additional hour</small></div><div className="paddle-quantity"><button type="button" aria-label="Remove one paddle" disabled={safePaddleCount<=0||busy} onClick={()=>setPaddleCount(Math.max(0,safePaddleCount-1))}>−</button><b>{safePaddleCount}</b><button type="button" aria-label="Add one paddle" disabled={safePaddleCount>=availablePaddles||busy||paddleAvailabilityLoading||paddleAvailabilityError} onClick={()=>setPaddleCount(Math.min(availablePaddles,safePaddleCount+1))}>+</button></div></div><div className="paddle-stock-meter"><strong>{paddleAvailabilityLoading?'…':availablePaddles}</strong><span>{availablePaddles===1?'paddle':'paddles'} available</span><small>{paddleAvailabilityLoading?'Checking live stock…':paddleAvailabilityError?'Live stock unavailable':`Live for selected ${rentalHours} hour${rentalHours===1?'':'s'}`}</small></div>{safePaddleCount>0&&<div className="paddle-rental-line"><span>{safePaddleCount} paddle{safePaddleCount===1?'':'s'} · {rentalHours} hour{rentalHours===1?'':'s'}</span><b>{peso(paddleFee)}</b></div>}</section>
        {total>0&&<div className="summary-total"><span>Total due</span><b>{peso(totalDue)}</b></div>}
-       <div className="guest-contact-fields"><h4>Booking contact</h4><p>We will email your confirmation after the admin approves your bookings.</p><label>Full Name / Club Name<input autoComplete="name" placeholder="e.g. Juan Dela Cruz / Stag Club" value={contact.name} onChange={e=>setContact({...contact,name:e.target.value})} required maxLength={120}/></label><label>Email address<input type="email" autoComplete="email" placeholder="you@example.com" value={contact.email} onChange={e=>setContact({...contact,email:e.target.value})} required maxLength={254}/></label><label>Phone number<input type="tel" autoComplete="tel" placeholder="09XX XXX XXXX" value={contact.phone} onChange={e=>setContact({...contact,phone:e.target.value})} required maxLength={32}/></label></div>
-       <label className="booking-agreement"><input type="checkbox" checked={agreed} onChange={e=>setAgreed(e.target.checked)}/><span><b>I agree</b> that all booking payments are final and non-refundable, my payment details and receipt must be correct, and an invalid payment may release this reservation.</span></label>
+       <div className="guest-contact-fields"><h4>Booking contact</h4><p>We will email your confirmation after the admin approves your bookings.</p><label className={bookingAttempted&&contactFieldErrors.name?'booking-field-invalid':''}>Full Name / Club Name<input autoComplete="name" placeholder="e.g. Juan Dela Cruz / Stag Club" value={contact.name} onChange={e=>setContact({...contact,name:e.target.value})} maxLength={120} aria-invalid={bookingAttempted&&Boolean(contactFieldErrors.name)} aria-describedby={bookingAttempted&&contactFieldErrors.name?'booking-name-error':undefined}/>{bookingAttempted&&contactFieldErrors.name&&<small className="booking-field-error" id="booking-name-error">{contactFieldErrors.name}</small>}</label><label className={bookingAttempted&&contactFieldErrors.email?'booking-field-invalid':''}>Email address<input type="email" autoComplete="email" placeholder="you@example.com" value={contact.email} onChange={e=>setContact({...contact,email:e.target.value})} maxLength={254} aria-invalid={bookingAttempted&&Boolean(contactFieldErrors.email)} aria-describedby={bookingAttempted&&contactFieldErrors.email?'booking-email-error':undefined}/>{bookingAttempted&&contactFieldErrors.email&&<small className="booking-field-error" id="booking-email-error">{contactFieldErrors.email}</small>}</label><label className={bookingAttempted&&contactFieldErrors.phone?'booking-field-invalid':''}>Phone number<input type="tel" autoComplete="tel" placeholder="09XX XXX XXXX" value={contact.phone} onChange={e=>setContact({...contact,phone:e.target.value})} maxLength={32} aria-invalid={bookingAttempted&&Boolean(contactFieldErrors.phone)} aria-describedby={bookingAttempted&&contactFieldErrors.phone?'booking-phone-error':undefined}/>{bookingAttempted&&contactFieldErrors.phone&&<small className="booking-field-error" id="booking-phone-error">{contactFieldErrors.phone}</small>}</label></div>
+       <label className={`booking-agreement${bookingAttempted&&contactFieldErrors.agreement?' booking-field-invalid':''}`}><input type="checkbox" checked={agreed} onChange={e=>setAgreed(e.target.checked)} aria-invalid={bookingAttempted&&Boolean(contactFieldErrors.agreement)} aria-describedby={bookingAttempted&&contactFieldErrors.agreement?'booking-agreement-error':undefined}/><span><b>I agree</b> that all booking payments are final and non-refundable, my payment details and receipt must be correct, and an invalid payment may release this reservation.</span>{bookingAttempted&&contactFieldErrors.agreement&&<small className="booking-field-error" id="booking-agreement-error">{contactFieldErrors.agreement}</small>}</label>
        {error&&<div className="alert alert-error" role="alert">{error}</div>}
-       <button className="button button-dark full-button" onClick={book} disabled={busy||!draftHold||!total||!contact.name.trim()||!contact.email.trim()||!phoneIsValid||!agreed}>{busy?'Submitting booking…':'Book now'} <ArrowRight size={16}/></button>
+       <button className="button button-dark full-button" onClick={book} disabled={busy}>{busy?'Submitting booking…':'Book now'} <ArrowRight size={16}/></button>
        <p className="summary-note"><ShieldCheck size={14}/> Your booking is sent to the admin for confirmation and the selected hours are reserved. Payment is optional. If paying online, send at least 50% within 5 hours; you can also pay in full or pay cash at the court.</p>
      </aside></div>,document.body)}
    </div>
