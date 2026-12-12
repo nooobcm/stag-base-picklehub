@@ -712,8 +712,8 @@ html.customer-side-active #root{position:relative;isolation:isolate}
 @media(max-width:680px){.admin-time-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.admin-time-picker-slot{padding:7px 2px}.admin-time-picker-slot b{font-size:9px}}
 .admin-time-open-button{justify-self:start;margin-top:4px;padding:5px 9px;border:1px solid #ceddbf;border-radius:7px;background:#f4f8eb;color:#456637;font-size:10px;font-weight:700}
 .admin-time-open-button:hover{background:#e9f3d7;border-color:#a9c681}
-.admin-time-picker-backdrop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:#15231dcc;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-.admin-time-picker-modal{position:relative;width:min(820px,100%);max-height:min(88vh,780px);overflow:auto;margin:0;padding:24px 22px;background:#fff;border-color:#d7dce3;box-shadow:0 22px 70px #0004;overscroll-behavior:contain}
+.admin-time-picker-backdrop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:12px 20px;background:#15231dcc;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.admin-time-picker-modal{position:relative;box-sizing:border-box;width:min(820px,100%);height:min(740px,calc(66.6667dvh - 24px));max-height:calc(66.6667dvh - 24px);min-height:0;overflow-x:hidden;overflow-y:auto;margin:0!important;padding:24px 22px 32px;background:#fff;border-color:#d7dce3;box-shadow:0 22px 70px #0004;overscroll-behavior:contain;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
 .admin-time-picker-modal .admin-time-adjustment-heading{padding-right:36px}
 .admin-time-picker-modal .admin-time-adjustment-heading h3{margin:0 0 4px;font-size:21px}
 .admin-time-picker-modal .admin-time-adjustment-heading p{max-width:610px;font-size:14px;line-height:1.45}
@@ -725,7 +725,7 @@ html.customer-side-active #root{position:relative;isolation:isolate}
 .admin-time-picker-modal .admin-time-picker-slot span{font-size:11px}
 .admin-time-date-picker{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8faf6;color:var(--ink);font-size:13px;font-weight:600}
 .admin-time-date-picker input{width:min(230px,60%);min-height:40px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}
-@media(max-width:680px){.admin-time-picker-backdrop{padding:12px}.admin-time-picker-modal{width:100%;max-height:88dvh;padding:19px 14px}.admin-time-picker-modal .admin-time-adjustment-heading{align-items:flex-start;gap:8px}.admin-time-picker-modal .admin-time-adjustment-heading h3{font-size:18px}.admin-time-picker-modal .admin-time-adjustment-heading p{font-size:12px}.admin-time-picker-modal .admin-time-adjustment-heading>b{font-size:20px}.admin-time-picker-modal .admin-time-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.admin-time-picker-modal .admin-time-picker-slot{min-height:58px;padding:7px 3px}.admin-time-picker-modal .admin-time-picker-slot b{font-size:10px}.admin-time-picker-modal .admin-time-picker-slot span{font-size:9px}}
+@media(max-width:680px){.admin-time-picker-backdrop{padding:12px}.admin-time-picker-modal{width:100%;height:min(740px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);padding:19px 14px 28px}.admin-time-picker-modal .admin-time-adjustment-heading{align-items:flex-start;gap:8px}.admin-time-picker-modal .admin-time-adjustment-heading h3{font-size:18px}.admin-time-picker-modal .admin-time-adjustment-heading p{font-size:12px}.admin-time-picker-modal .admin-time-adjustment-heading>b{font-size:20px}.admin-time-picker-modal .admin-time-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.admin-time-picker-modal .admin-time-picker-slot{min-height:58px;padding:7px 3px}.admin-time-picker-modal .admin-time-picker-slot b{font-size:10px}.admin-time-picker-modal .admin-time-picker-slot span{font-size:9px}}
 .admin-modal-backdrop:has(.admin-booking-payment-modal){display:grid!important;place-items:center!important;overflow:hidden!important;overscroll-behavior:contain;padding:40px 16px!important}
 .admin-booking-payment-modal{box-sizing:border-box;width:min(700px,100%)!important;height:min(68dvh,500px)!important;max-height:calc(100dvh - 160px)!important;min-height:0!important;margin:0!important;padding:20px;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable}
 @media(max-width:680px){.admin-modal-backdrop:has(.admin-booking-payment-modal){padding:max(16px,env(safe-area-inset-top)) 8px max(16px,env(safe-area-inset-bottom))!important}.admin-booking-payment-modal{width:min(100%,520px)!important;height:78dvh!important;max-height:calc(100dvh - 48px)!important;margin:0!important;padding:16px 13px}}
@@ -963,3 +963,11 @@ body.report-print-mode .admin-dashboard-page>*:not(.admin-reports){display:none!
 .booking-agreement.booking-field-invalid>span{color:#a92727}
 .booking-agreement.booking-field-invalid>input{outline:2px solid #c43b3b;outline-offset:2px}
 .booking-agreement>.booking-field-error{grid-column:2}
+
+.admin-time-picker-modal .admin-time-save{display:flex;width:min(280px,100%);margin:16px auto 0;justify-content:center}
+.admin-time-picker-modal .admin-time-picker-court-heading>span{max-width:60%;line-height:1.4}
+
+.admin-time-court-chooser{display:flex;align-items:center;gap:10px;margin:12px 0}
+.admin-time-court-chooser>span{color:var(--muted);font-size:12px;font-weight:700}
+.admin-time-court-chooser select{min-width:210px;height:38px;padding:0 10px;border:1px solid #d7dce3;border-radius:8px;background:#fff;color:var(--ink);font:600 12px 'DM Sans',sans-serif}
+@media(max-width:680px){.admin-time-court-chooser{align-items:flex-start;flex-direction:column;gap:6px}.admin-time-court-chooser select{width:100%;min-width:0}}
