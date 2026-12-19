@@ -55,12 +55,13 @@ export default function App() {
   const [signOutError,setSignOutError]=useState('')
   const [courtRates,setCourtRates]=useState<CourtRates>({1:250,2:350})
   const [specialCourtRates,setSpecialCourtRates]=useState<SpecialCourtRate[]>([])
-  const [bookingRulesPath,setBookingRulesPath]=useState<string|null>(null)
-  const openBookingRules=(path:string)=>setBookingRulesPath(path)
+  const [bookingRulesPath,setBookingRulesPath]=useState<string|null>(()=>['/','/book'].includes(location.pathname)?'/book':null)
+  const [entryRulesRequired,setEntryRulesRequired]=useState(()=>['/','/book'].includes(location.pathname))
+  const openBookingRules=(path:string)=>{setEntryRulesRequired(false);setBookingRulesPath(path)}
   useEffect(()=>{document.documentElement.classList.toggle('customer-side-active',isCustomerPage);return()=>document.documentElement.classList.remove('customer-side-active')},[isCustomerPage])
-  useEffect(()=>{if(location.pathname!=='/'||!location.hash)return;const sectionId=decodeURIComponent(location.hash.slice(1));window.requestAnimationFrame(()=>smoothScrollToSection(sectionId))},[location.pathname,location.hash])
+  useEffect(()=>{if(location.pathname!=='/home'||!location.hash)return;const sectionId=decodeURIComponent(location.hash.slice(1));window.requestAnimationFrame(()=>smoothScrollToSection(sectionId))},[location.pathname,location.hash])
   useEffect(()=>{
-    if(!supabase||!['/','/book'].includes(location.pathname))return
+    if(!supabase||bookingRulesPath||!['/','/book'].includes(location.pathname))return
     const activeHold=readActiveGuestHold()
     if(!activeHold)return
     let active=true
@@ -72,7 +73,7 @@ export default function App() {
       }else clearActiveGuestHold(activeHold.id)
     })
     return()=>{active=false}
-  },[location.pathname,navigate])
+  },[location.pathname,navigate,bookingRulesPath])
   const configured = Boolean(supabase)
   async function refreshCourtRates(){if(!supabase)return;const [{data:courts},{data:schedules}]=await Promise.all([supabase.from('courts').select('id,hourly_rate').in('id',[1,2]),supabase.from('special_court_rates').select('id,court_id,start_date,end_date,start_hour,end_hour,hourly_rate,enabled')]);if(courts){const values={1:250,2:350};for(const court of courts)values[court.id as 1|2]=Number(court.hourly_rate)||values[court.id as 1|2];setCourtRates(values)}if(schedules)setSpecialCourtRates(schedules as SpecialCourtRate[])}
   useEffect(()=>{void refreshCourtRates()},[])
@@ -128,6 +129,8 @@ export default function App() {
   const admin=adminState.userId===user?.id&&adminState.status==='admin'
   const bookingViewer=adminState.userId===user?.id&&adminState.status==='viewer'
   const staffAccess=admin||bookingViewer
+  useEffect(()=>{if(location.pathname==='/'&&!staffAccess){setEntryRulesRequired(true);setBookingRulesPath('/book')}},[location.pathname,staffAccess])
+  useEffect(()=>{if(staffAccess){setBookingRulesPath(null);setEntryRulesRequired(false)}},[staffAccess])
   const retryAdminCheck=()=>setAdminRetry(value=>value+1)
   const signOut = async () => {
     if(!supabase)return
@@ -150,8 +153,9 @@ export default function App() {
     {signOutError&&<div className="auth-session-alert" role="alert">{signOutError}<button type="button" onClick={()=>void signOut()}>Retry sign out</button></div>}
     {!configured && <div className="setup-banner"><span>Demo preview</span> Connect Supabase to enable sign in, live availability and bookings. <a href="#setup">See setup</a></div>}
     {staffAccess&&!isAdminRoute?<Navigate to="/admin" replace/>:<Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/courts" element={<Navigate to="/#courts" replace />} />
+      <Route path="/" element={<Navigate to="/book" replace />} />
+      <Route path="/home" element={<Home />} />
+      <Route path="/courts" element={<Navigate to="/home#courts" replace />} />
       <Route path="/login" element={<AuthPage mode="login" user={user} authReady={authReady} adminState={adminState} retryAdminCheck={retryAdminCheck} />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
       <Route path="/reset-password" element={<AuthPage mode="reset" />} />
@@ -161,10 +165,10 @@ export default function App() {
       <Route path="/dashboard" element={user ? <Dashboard user={user} /> : <AuthGate />} />
       <Route path="/admin" element={<AdminRoute user={user} adminState={adminState} retryAdminCheck={retryAdminCheck} />} />
       <Route path="/admin/*" element={<AdminRoute user={user} adminState={adminState} retryAdminCheck={retryAdminCheck} />} />
-      <Route path="*" element={<Home />} />
+      <Route path="*" element={<Navigate to="/book" replace />} />
     </Routes>}
     {!isAdminRoute&&<Footer />}
-    {bookingRulesPath&&<BookingRulesDialog onClose={()=>setBookingRulesPath(null)} onContinue={()=>{const path=bookingRulesPath;setBookingRulesPath(null);navigate(path)}}/>}
+    {bookingRulesPath&&!staffAccess&&<BookingRulesDialog required={entryRulesRequired} onClose={()=>setBookingRulesPath(null)} onContinue={()=>{const path=bookingRulesPath;setBookingRulesPath(null);setEntryRulesRequired(false);if(location.pathname!==path)navigate(path,{replace:entryRulesRequired})}}/>}
   </BookingRulesContext.Provider></CourtPricingContext.Provider>
 }
 
@@ -198,23 +202,23 @@ const bookingRules=[
  'Wait for a break in play. Do not enter or cross a court during a rally. Alert players before retrieving a stray ball.',
  'Speak up about hazards or injuries. Notify staff immediately of spills, wet spots, loose equipment, or injuries. Pause play until the area is safe.',
 ]
-function BookingRulesDialog({onClose,onContinue}:{onClose:()=>void;onContinue:()=>void}){useEffect(()=>{const handleKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape')onClose()};window.addEventListener('keydown',handleKeyDown);return()=>window.removeEventListener('keydown',handleKeyDown)},[onClose]);return <div className="booking-rules-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)onClose()}}><section className="booking-rules-dialog" role="dialog" aria-modal="true" aria-labelledby="booking-rules-title"><header className="booking-rules-heading"><span className="eyebrow">STAG BASE PICKLE HUB</span><button className="booking-rules-close" type="button" aria-label="Close rules" onClick={onClose}><X size={19}/></button><h2 id="booking-rules-title">PICKLEBALL COURT RULES</h2><p>Help us keep the courts safe, clean, and enjoyable for everyone. Please observe these rules:</p></header><div className="booking-rules-content"><ol>{bookingRules.map((rule,index)=><li key={rule}><span className="booking-rules-number">{index+1}.</span><span>{rule}</span></li>)}</ol><p className="booking-rules-thanks">Thank you for doing your part. Enjoy your game!</p></div><footer className="booking-rules-footer"><button type="button" className="button button-dark full-button" onClick={onContinue}>Agree &amp; Continue <ArrowRight size={16}/></button></footer></section></div>}
+function BookingRulesDialog({onClose,onContinue,required=false}:{onClose:()=>void;onContinue:()=>void;required?:boolean}){useEffect(()=>{const handleKeyDown=(event:KeyboardEvent)=>{if(!required&&event.key==='Escape')onClose()};window.addEventListener('keydown',handleKeyDown);return()=>window.removeEventListener('keydown',handleKeyDown)},[onClose,required]);return <div className="booking-rules-backdrop" onMouseDown={event=>{if(!required&&event.target===event.currentTarget)onClose()}}><section className="booking-rules-dialog" role="dialog" aria-modal="true" aria-labelledby="booking-rules-title"><header className="booking-rules-heading"><span className="eyebrow">STAG BASE PICKLE HUB</span>{!required&&<button className="booking-rules-close" type="button" aria-label="Close rules" onClick={onClose}><X size={19}/></button>}<h2 id="booking-rules-title">PICKLEBALL COURT RULES</h2><p>Help us keep the courts safe, clean, and enjoyable for everyone. Please observe these rules:</p></header><div className="booking-rules-content"><ol>{bookingRules.map((rule,index)=><li key={rule}><span className="booking-rules-number">{index+1}.</span><span>{rule}</span></li>)}</ol><p className="booking-rules-thanks">Thank you for doing your part. Enjoy your game!</p></div><footer className="booking-rules-footer"><button type="button" className="button button-dark full-button" onClick={onContinue}>Agree &amp; Continue <ArrowRight size={16}/></button></footer></section></div>}
 
 function Header({ user, admin, viewer=false, signOut, adminView=false }: { user: User | null; admin: boolean; viewer?:boolean; signOut: () => void; adminView?: boolean }) {
   const [open, setOpen] = useState(false)
   const [clockNow,setClockNow]=useState(()=>new Date())
   const location=useLocation()
-  const homeHref=location.pathname==='/'?'#home':'/#home'
-  const courtsHref=location.pathname==='/'?'#courts':'/#courts'
-  const howItWorksHref=location.pathname==='/'?'#how-it-works':'/#how-it-works'
-  const aboutHref=location.pathname==='/'?'#about-us':'/#about-us'
-  const contactHref=location.pathname==='/'?'#contact':'/#contact'
+  const homeHref=location.pathname==='/home'?'#home':'/home#home'
+  const courtsHref=location.pathname==='/home'?'#courts':'/home#courts'
+  const howItWorksHref=location.pathname==='/home'?'#how-it-works':'/home#how-it-works'
+  const aboutHref=location.pathname==='/home'?'#about-us':'/home#about-us'
+  const contactHref=location.pathname==='/home'?'#contact':'/home#contact'
   const compactAdminHeader=adminView&&user&&(admin||viewer)
   useEffect(()=>{if(!compactAdminHeader)return;const timer=window.setInterval(()=>setClockNow(new Date()),1000);return()=>window.clearInterval(timer)},[compactAdminHeader])
   return <header className={`header${compactAdminHeader?' header-admin':''}`}>{compactAdminHeader?<div className="brand admin-brand-mark"><span className="brand-mark"><img src="/stag-base-logo.png" alt="Stag Base logo" /></span><span>Stag Base<span className="brand-dot">.</span><small>PICKLE HUB</small></span></div>:<Link to="/" className="brand"><span className="brand-mark"><img src="/stag-base-logo.png" alt="Stag Base logo" /></span><span>Stag Base<span className="brand-dot">.</span><small>PICKLE HUB</small></span></Link>}
     {compactAdminHeader&&<div className="admin-current-datetime" aria-label="Current date and time"><span>{clockNow.toLocaleDateString('en-PH',{timeZone:'Asia/Manila',weekday:'long',month:'long',day:'numeric',year:'numeric'})}</span><b><Clock3 size={13}/>{clockNow.toLocaleTimeString('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit',second:'2-digit'})}</b></div>}
     {!compactAdminHeader&&<button className="mobile-menu" onClick={() => setOpen(!open)} aria-label="Toggle navigation">{open ? <X /> : <Menu />}</button>}
-    <nav className={open ? 'nav nav-open' : 'nav'}>{compactAdminHeader?<>{admin?<><NavLink to="/admin" end>Admin</NavLink><NavLink to="/admin/reports">Reports</NavLink></>:<NavLink to="/admin">Daily bookings</NavLink>}<button className="nav-login" onClick={signOut}>Sign out</button></>:<>{(!user||!admin)&&<><a href={homeHref} onClick={event=>{if(location.pathname==='/'){event.preventDefault();window.history.pushState({},'',homeHref);smoothScrollToSection('home')}}}>Home</a><a href={courtsHref} onClick={event=>{if(location.pathname==='/'){event.preventDefault();window.history.pushState({},'',courtsHref);smoothScrollToSection('courts')}}}>The courts</a><a href={howItWorksHref} onClick={event=>{if(location.pathname==='/'){event.preventDefault();window.history.pushState({},'',howItWorksHref);smoothScrollToSection('how-it-works')}}}>How it works</a><a href={aboutHref} onClick={event=>{setOpen(false);if(location.pathname==='/'){event.preventDefault();window.history.pushState({},'',aboutHref);smoothScrollToSection('about-us')}}}>About us</a><a href={contactHref} onClick={event=>{setOpen(false);if(location.pathname==='/'){event.preventDefault();window.history.pushState({},'',contactHref);smoothScrollToSection('contact')}}}>Contact</a></>}{user ? <>{!admin&&!viewer&&<NavLink to="/dashboard">My bookings</NavLink>}{admin && <NavLink to="/admin">Admin</NavLink>}<button className="nav-login" onClick={signOut}>Sign out</button>{!admin&&!viewer&&<BookLink className="button button-dark nav-cta" to="/book">Book a court <ArrowUpRight size={16} /></BookLink>}</> : <BookLink className="button button-dark nav-cta" to="/book">Book a court <ArrowUpRight size={16} /></BookLink>}</>}</nav>
+    <nav className={open ? 'nav nav-open' : 'nav'}>{compactAdminHeader?<>{admin?<><NavLink to="/admin" end>Admin</NavLink><NavLink to="/admin/reports">Reports</NavLink></>:<NavLink to="/admin">Daily bookings</NavLink>}<button className="nav-login" onClick={signOut}>Sign out</button></>:<>{(!user||!admin)&&<><a href={homeHref} onClick={event=>{if(location.pathname==='/home'){event.preventDefault();window.history.pushState({},'',homeHref);smoothScrollToSection('home')}}}>Home</a><a href={courtsHref} onClick={event=>{if(location.pathname==='/home'){event.preventDefault();window.history.pushState({},'',courtsHref);smoothScrollToSection('courts')}}}>The courts</a><a href={howItWorksHref} onClick={event=>{if(location.pathname==='/home'){event.preventDefault();window.history.pushState({},'',howItWorksHref);smoothScrollToSection('how-it-works')}}}>How it works</a><a href={aboutHref} onClick={event=>{setOpen(false);if(location.pathname==='/home'){event.preventDefault();window.history.pushState({},'',aboutHref);smoothScrollToSection('about-us')}}}>About us</a><a href={contactHref} onClick={event=>{setOpen(false);if(location.pathname==='/home'){event.preventDefault();window.history.pushState({},'',contactHref);smoothScrollToSection('contact')}}}>Contact</a></>}{user ? <>{!admin&&!viewer&&<NavLink to="/dashboard">My bookings</NavLink>}{admin && <NavLink to="/admin">Admin</NavLink>}<button className="nav-login" onClick={signOut}>Sign out</button>{!admin&&!viewer&&<BookLink className="button button-dark nav-cta" to="/book">Book a court <ArrowUpRight size={16} /></BookLink>}</> : <BookLink className="button button-dark nav-cta" to="/book">Book a court <ArrowUpRight size={16} /></BookLink>}</>}</nav>
   </header>
 }
 
