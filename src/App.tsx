@@ -55,8 +55,9 @@ export default function App() {
   const [signOutError,setSignOutError]=useState('')
   const [courtRates,setCourtRates]=useState<CourtRates>({1:250,2:350})
   const [specialCourtRates,setSpecialCourtRates]=useState<SpecialCourtRate[]>([])
-  const [bookingRulesPath,setBookingRulesPath]=useState<string|null>(()=>['/','/book'].includes(location.pathname)?'/book':null)
-  const [entryRulesRequired,setEntryRulesRequired]=useState(()=>['/','/book'].includes(location.pathname))
+  const isCustomerEntry=!isAdminRoute&&!['/login','/register','/reset-password'].includes(location.pathname)
+  const [bookingRulesPath,setBookingRulesPath]=useState<string|null>(()=>isCustomerEntry?(location.pathname==='/'?'/book':location.pathname):null)
+  const [entryRulesRequired,setEntryRulesRequired]=useState(isCustomerEntry)
   const openBookingRules=(path:string)=>{setEntryRulesRequired(false);setBookingRulesPath(path)}
   useEffect(()=>{document.documentElement.classList.toggle('customer-side-active',isCustomerPage);return()=>document.documentElement.classList.remove('customer-side-active')},[isCustomerPage])
   useEffect(()=>{if(location.pathname!=='/home'||!location.hash)return;const sectionId=decodeURIComponent(location.hash.slice(1));window.requestAnimationFrame(()=>smoothScrollToSection(sectionId))},[location.pathname,location.hash])
