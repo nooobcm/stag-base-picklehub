@@ -1,0 +1,158 @@
+:root{
+  --theme-surface:#fff;
+  --theme-subtle:#f0f4e9;
+  --theme-text:#183124;
+  --theme-secondary:#59685b;
+  --theme-border:#dce5d9;
+  --theme-accent-text:#476335;
+  --theme-accent-surface:#f0f5e8;
+  --theme-danger-text:#983e36;
+  --theme-danger-surface:#fff0ef;
+}
+:root[data-theme="dark"]{
+  --theme-surface:#203328;
+  --theme-subtle:#293d2e;
+  --theme-text:#e4eee3;
+  --theme-secondary:#b5c6b6;
+  --theme-border:#405746;
+  --theme-accent-text:#cde9ac;
+  --theme-accent-surface:#30462e;
+  --theme-danger-text:#ffb9b1;
+  --theme-danger-surface:#442a2b;
+}
+.nav-book-actions{display:inline-flex;align-items:center;gap:9px;flex-shrink:0}
+.theme-toggle{display:inline-grid;place-items:center;flex:0 0 38px;width:38px;height:38px;padding:8px;border:1px solid #d7e1d1;border-radius:50%;background:#f0f5e9;color:#345336;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s}
+.theme-toggle svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle:hover{background:#e1edce;border-color:#a8c588}
+.theme-toggle:focus-visible{outline:2px solid #749c3e;outline-offset:3px}
+.header-admin .theme-toggle{width:30px;height:30px;flex-basis:30px;padding:5px}
+@media(max-width:680px){.nav-book-actions{width:100%}.nav-book-actions .nav-cta{width:auto;flex:1;margin:0}.header-admin .nav-book-actions{width:auto}}
+
+:root[data-theme="dark"]{color-scheme:dark;--ink:#e4eee3;--muted:#a6b7a8;--dark:#c8f36b;--paper:#14221b;--line:#34483a;background:#14221b;color:#e4eee3}
+:root[data-theme="dark"] body{background:#14221b;color:#e4eee3}
+:root[data-theme="dark"] :is(.header,.header-admin,.nav.nav-open,.info-strip,.landing-social-links,.landing-admin-access){background:#192a20;border-color:#34483a;color:#e4eee3}
+:root[data-theme="dark"] :is(.brand,.nav>a:not(.button),.nav-login,.nav-section-label){color:#d9e7d7}
+:root[data-theme="dark"] .nav-with-sections>a[data-nav-section]:hover .nav-section-label,
+:root[data-theme="dark"] .nav-with-sections>a[aria-current="location"] .nav-section-label{color:#c8f36b}
+:root[data-theme="dark"] .theme-toggle{background:#293d2d;border-color:#4c6748;color:#d7f58d}
+:root[data-theme="dark"] .theme-toggle:hover{background:#354e36}
+:root[data-theme="dark"] :is(.hero,.how-section,.section,.landing-page,.page-shell,.auth-page,.details-page-backdrop,.booking-summary-backdrop){background-color:#14221b}
+:root[data-theme="dark"] :is(.hero,.how-section,.landing-page){background-image:none}
+:root[data-theme="dark"] :is(.hero-glow,.court-graphic,.court-card,.auth-card,.details-card,.details-page-panel,.booking-summary,.booking-summary-modal,.booking-rules-dialog,.admin-time-picker-modal,.admin-cancel-dialog,.proof-card,.booking-row,.admin-court-schedule,.admin-stat,.empty-card,.admin-tools details,.admin-pricing,.special-rate-court,.special-rate-row,.voucher-settings-card,.admin-voucher-card,.admin-booking-voucher,.admin-search-results,.report-filters,.report-kpi,.report-panel,.availability-picker,.court-booking-content,.date-picker-card,.booking-date-picker,.booking-selection-snackbar){background-color:#203328;border-color:#354b3a;color:#e4eee3}
+:root[data-theme="dark"] :is(.booking-summary-backdrop,.details-page-backdrop){background:#0b160fcc}
+:root[data-theme="dark"] :is(.hero h1,.page-intro h1,.section-heading h2,.how-title h2,.court-card-copy h3,.court-rate,.pending-customer-name,.pending-booking-facts b,.booking-info h3,.booking-price>b,.details-facts b,.booking-customer-contact b,.admin-pricing h2,.voucher-panel-intro h2,.voucher-settings-card h3,.voucher-list-heading h3,.special-rate-court h3,.booking-reference-highlight strong){color:#e4eee3}
+:root[data-theme="dark"] :is(.hero-sub,.hero-note,.section-heading p,.how-title p,.muted,.eyebrow,.court-card-copy small,.court-card-bottom,.info-strip small,.info-strip i,.page-intro p,.proof-info p,.pending-booking-facts small,.booking-info p,.details-facts small,.booking-customer-contact small,.guest-contact-fields>p,.voucher-panel-intro p,.voucher-settings-card header p,.admin-voucher-card small,.admin-voucher-card span,.special-rate-court header p,.summary-note,.admin-special-rates-content>p){color:#a6b7a8}
+:root[data-theme="dark"] :is(.hero h1 em,.page-intro h1 em,.section-heading h2 em,.how-title h2 em,.nav-active-indicator){color:#a6d35e}
+:root[data-theme="dark"] .nav-active-indicator{background:#a6d35e}
+:root[data-theme="dark"] :is(.booking-copy-reminder,.booking-summary-highlight,.booking-restored-notice,.paddle-rental-summary,.paddle-stock-meter,.voucher-entry,.voucher-applied,.pending-booking-reference,.booking-date-block,.strip-icon,.step-icon,.brand-mark,.report-financial-strip>div,.details-facts>div,.admin-time-date-picker,.admin-time-picker-slot,.availability-slot,.special-rate-form-actions,.report-presets button){background:#293e2c;border-color:#405b3e;color:#dbeccf}
+:root[data-theme="dark"] :is(.booking-copy-reminder>div>span,.paddle-rental-heading small,.paddle-stock-meter small,.booking-restored-notice p,.booking-reference-highlight,.pending-booking-reference,.voucher-entry-heading,.voucher-entry-heading small,.paddle-rental-heading b,.paddle-stock-meter,.booking-reference-highlight span,.admin-payment-meta,.booking-customer-name){color:#c4d7bd}
+:root[data-theme="dark"] :is(.button-dark,.copy-booking-details,.nav-cta){background:#c8f36b;color:#17291b}
+:root[data-theme="dark"] :is(.button-dark,.copy-booking-details,.nav-cta):hover{background:#d9fa94}
+:root[data-theme="dark"] :is(.button-outline,.booking-summary-cancel,.paddle-quantity button,.gcash-copy-button,.admin-time-open-button){background:#293c2e;border-color:#456047;color:#dbe9d7}
+:root[data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){background-color:#192a20;color:#e4eee3;border-color:#425b46}
+:root[data-theme="dark"] :is(input,textarea)::placeholder{color:#94a698}
+:root[data-theme="dark"] :is(.guest-contact-fields,.details-facts,.booking-customer-contact,.court-summary-subtotal,.booking-summary-modal .voucher-entry,.paddle-rental-line,.admin-tools summary,.court-card-bottom){border-color:#3a503f}
+:root[data-theme="dark"] :is(.badge,.count-chip){background:#304432;color:#d3e9bc}
+:root[data-theme="dark"] :is(.badge-cancelled,.badge-rejected,.button-reject,.reject-booking-prompt,.booking-summary-cancel:hover){background:#442a2b;border-color:#684244;color:#ffd6d1}
+:root[data-theme="dark"] :is(.badge-pending,.badge-waiting-confirmation,.badge-payment-required,.booking-release-warning){background:#463d28;border-color:#665537;color:#f6dfab}
+:root[data-theme="dark"] :is(.admin-time-picker-slot.selected,.booking-hour-tile.selected,.report-presets button.active){background:#c8f36b;border-color:#c8f36b;color:#17291b}
+:root[data-theme="dark"] :is(.admin-time-picker-slot.occupied,.admin-time-picker-slot.maintenance,.booking-hour-tile.past-booked-done,.booking-hour-tile.past-unbooked-done){background:#28332d;border-color:#39483e;color:#a3b1a5}
+:root[data-theme="dark"] :is(.booking-hour-tile.past-booked-done .booking-hour-state,.booking-hour-tile.past-unbooked-done .booking-hour-state){color:#a3b1a5}
+:root[data-theme="dark"] .customer-floating-vectors{opacity:.35}
+:root[data-theme="dark"] :is(.booking-summary,.details-page-panel,.booking-rules-dialog,.admin-time-picker-modal,.admin-cancel-dialog,.admin-dashboard-page,.auth-card,.report-panel) :is(h2,h3,h4,b,strong){color:#e4eee3}
+:root[data-theme="dark"] :is(.booking-summary,.details-page-panel,.booking-rules-dialog,.admin-time-picker-modal,.admin-cancel-dialog,.auth-card) :is(p,small,label){color:#b0c0b1}
+:root[data-theme="dark"] :is(.booking-summary .booking-field-error,.booking-summary .voucher-error,.admin-cancel-dialog-error){color:#ffb3aa}
+:root[data-theme="dark"] :is(.booking-summary .button-dark,.details-page-panel .button-dark,.booking-rules-dialog .button-dark) b{color:#17291b}
+:root[data-theme="dark"] :is(.booking-hour-tile.promo-price,.booking-summary .paddle-stock-meter,.booking-copy-reminder,.booking-summary-highlight){background:#30452e;border-color:#516d43}
+:root[data-theme="dark"] :is(.booking-summary .paddle-stock-meter strong,.booking-summary .paddle-stock-meter span,.booking-summary .voucher-applied,.booking-copy-reminder b){color:#d8efbc}
+:root[data-theme="dark"] :is(.booking-hour-tile.selected,.admin-time-picker-slot.selected) :is(b,small,span){color:#17291b}
+:root[data-theme="dark"] :is(.button-reject,.reject-booking-prompt) :is(b,strong,p){color:#ffd6d1}
+:root[data-theme="dark"] :is(.admin-tools summary,.admin-court-schedule-toggle,.admin-payment-panel-toggle,.admin-time-picker-court-heading,.report-panel-heading){color:#dbe9d7}
+:root[data-theme="dark"] :is(.report-table th,.report-table td){background:#203328;color:#c9d8c8;border-color:#354b3a}
+@media(prefers-reduced-motion:reduce){.theme-toggle{transition:none}}
+
+.theme-toggle{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;place-items:center;flex:0 0 68px;width:68px;height:34px;padding:3px;border-radius:999px;isolation:isolate}
+.theme-toggle svg{position:relative;z-index:1;width:17px;height:17px;stroke-width:1.7}
+.theme-toggle-thumb{position:absolute;z-index:0;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#c8f36b;box-shadow:0 1px 4px #29432b33;transition:transform .28s cubic-bezier(.22,.8,.25,1),background-color .2s}
+.theme-toggle-sun{color:#345336}
+.theme-toggle-moon{color:#60745f}
+.theme-toggle[aria-checked="true"] .theme-toggle-thumb{transform:translateX(34px);background:#c8f36b}
+:root[data-theme="dark"] .theme-toggle-sun{color:#a6b7a8}
+:root[data-theme="dark"] .theme-toggle-moon{color:#263d27}
+.header-admin .theme-toggle{width:58px;height:28px;flex-basis:58px;padding:3px}
+.header-admin .theme-toggle svg{width:14px;height:14px}
+.header-admin .theme-toggle-thumb{width:20px;height:20px}
+.header-admin .theme-toggle[aria-checked="true"] .theme-toggle-thumb{transform:translateX(30px)}
+@media(prefers-reduced-motion:reduce){.theme-toggle-thumb{transition:none}}
+
+/* Dashboard, date controls and timeline surfaces */
+:root[data-theme="dark"] :is(.admin-day-schedules,.admin-shared-timeline,.availability-days,.availability-picker-head,.admin-date-calendar,.report-cards>div,.availability-cards>div){background-color:#203328;border-color:#354b3a;color:#e4eee3}
+:root[data-theme="dark"] :is(.admin-timeline-date b,.admin-shared-time,.availability-cards b,.report-cards b,.availability-picker-head h3,.admin-shared-timeline-head>b,.booking-calendar-heading b){color:#dcebd9}
+:root[data-theme="dark"] :is(.availability-cards small,.report-cards small,.availability-picker-head p,.admin-shared-timeline-head>span,.admin-shared-timeline-head>b small,.booking-calendar-weekdays span){color:#a6b7a8}
+:root[data-theme="dark"] :is(.admin-shared-timeline-head,.availability-picker-head){border-color:#354b3a}
+:root[data-theme="dark"] .admin-shared-timeline-head>b{background:#2b402e;border-color:#435b42}
+:root[data-theme="dark"] :is(.availability-day,.availability-arrow,.availability-month-button,.admin-date-actions button,.booking-date-actions button,.booking-calendar-anchor .booking-date-current,.booking-calendar-heading button,.booking-calendar-day,.booking-calendar-popover){background:#293d2e;border-color:#405843;color:#dbe9d7}
+:root[data-theme="dark"] :is(.availability-day small,.availability-day b,.availability-month-button svg,.booking-calendar-heading button svg){color:#c1d5bb}
+:root[data-theme="dark"] :is(.availability-day.active,.booking-calendar-day.selected){background:#c8f36b;border-color:#c8f36b;color:#17291b}
+:root[data-theme="dark"] :is(.availability-day.active small,.availability-day.active b){color:#17291b}
+:root[data-theme="dark"] :is(.availability-day:hover,.booking-calendar-day:hover,.admin-date-actions button:hover,.booking-calendar-heading button:hover){background:#354d35;border-color:#5b7650;color:#e4eee3}
+:root[data-theme="dark"] .booking-calendar-day:disabled{background:#243229;color:#718475}
+:root[data-theme="dark"] :is(.schedule-hour.available,.booking-hour-tile.available,.availability-slot:not(.booked):not(.pending):not(.held):not(.maintenance):not(.unavailable):not(.selected):not(.past-booked-done):not(.past-unbooked-done)){background:#2b412e;border-color:#456044;color:#cee8b9}
+:root[data-theme="dark"] :is(.schedule-hour.booked,.booking-hour-tile.booked){background:#49302f;border-color:#694340;color:#ffc1b8}
+:root[data-theme="dark"] :is(.schedule-hour.pending,.booking-hour-tile.pending){background:#263c50;border-color:#3a5670;color:#b8dbff}
+:root[data-theme="dark"] :is(.schedule-hour.done,.schedule-hour.maintenance,.booking-hour-tile.maintenance,.booking-hour-tile.unavailable){background:#303b34;border-color:#465249;color:#a9b8ac}
+:root[data-theme="dark"] :is(.schedule-hour .schedule-hour-details,.schedule-hour-customer,.schedule-hour-done-label,.booking-hour-state,.booking-hour-time){color:inherit}
+:root[data-theme="dark"] .header-admin .nav>a.active:not(.button){background:#344c32;color:#d9f3bf}
+:root[data-theme="dark"] .button-lime{background:#c8f36b;color:#17291b}
+
+/* Forms, dialogs, booking summaries and report controls */
+:root[data-theme="dark"] :is(.admin-pricing,.admin-time-adjustment,.admin-time-picker-modal,.booking-rules-dialog,.auth-card,.booking-calendar-popover,.booking-copy-reminder,.booking-summary-modal,.details-page-panel,.admin-cancel-dialog,.report-panel,.report-filters,.report-kpi,.voucher-settings-card,.special-rate-court,.special-rate-row,.admin-voucher-card){border-color:#354b3a}
+:root[data-theme="dark"] :is(.booking-calendar-heading b,.booking-calendar-backdrop .booking-calendar-heading b,.booking-calendar-weekdays span,.booking-calendar-today,.booking-calendar-backdrop .booking-calendar-today){color:#dbe9d7}
+:root[data-theme="dark"] :is(.report-presets button,.report-filter-fields input,.report-filter-fields select,.report-search input,.report-panel-heading select,.special-rate-form input,.special-rate-form select,.admin-pricing input,.admin-voucher-form input:not([type=checkbox]),.admin-voucher-form select,.admin-time-date-picker input){background:#192a20;border-color:#425b46;color:#e4eee3}
+:root[data-theme="dark"] :is(.report-financial-strip>div,.report-status,.booking-date-block,.admin-time-picker-slot,.court-block-item,.admin-voucher-panel,.admin-special-rates-content,.booking-summary .dual-booking-summary){background:#293d2e;border-color:#405843;color:#dbe9d7}
+:root[data-theme="dark"] :is(.special-rate-row>div:first-child b,.special-rate-row>div:first-child span,.special-rate-row>div:first-child small,.special-rate-form label,.admin-voucher-form label,.admin-pricing label,.report-panel-heading,.report-kpi small,.admin-voucher-card b,.admin-voucher-card span){color:#c2d4bd}
+:root[data-theme="dark"] :is(.alert-success,.voucher-message,.admin-time-adjustment-success){color:#cbe8ab}
+:root[data-theme="dark"] :is(.alert-error,.voucher-error,.admin-payment-error,.admin-time-adjustment-error){color:#ffb3aa}
+
+/* Admin payment and booking detail dialogs */
+:root[data-theme="dark"] :is(.admin-modal,.admin-booking-payment-modal,.admin-payment-panel,.admin-history-item){background:#203328;border-color:#354b3a;color:#e4eee3}
+:root[data-theme="dark"] :is(.admin-booking-summary-grid,.admin-transaction-row,.admin-outstanding-strip,.admin-modal-close){background:#293d2e;border-color:#405843;color:#dbe9d7}
+:root[data-theme="dark"] :is(.admin-payment-form label,.proof-review-actions label,.admin-detail-grid b,.admin-history-item b,.report-cards b){color:#dbe9d7}
+:root[data-theme="dark"] :is(.admin-detail-grid,.admin-payment-panel,.admin-modal .admin-detail-grid){border-color:#354b3a}
+:root[data-theme="dark"] .admin-payment-form input[readonly]{background:#28352c;color:#a6b7a8}
+:root[data-theme="dark"] .admin-payment-success{color:#cbe8ab}
+
+/* Rules use the same tokens throughout the independently scrolling content and footer. */
+.booking-rules-dialog,.booking-rules-footer{background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
+.booking-rules-heading,.booking-rules-footer{border-color:var(--theme-border)}
+.booking-rules-heading h2{color:var(--theme-text)}
+.booking-rules-heading p,.booking-rules-content li{color:var(--theme-secondary)}
+.booking-rules-number{color:var(--theme-accent-text)}
+.booking-rules-thanks{background:var(--theme-accent-surface);color:var(--theme-accent-text)}
+.booking-rules-content{background:var(--theme-surface);color:var(--theme-secondary)}
+.booking-rules-content li{font-size:13px;line-height:1.6}
+.booking-rules-number{font-size:12px}
+:root[data-theme="dark"] .booking-rules-thanks{background:var(--theme-accent-surface);color:var(--theme-accent-text)}
+@media(max-width:680px){.booking-rules-content li{font-size:12px;line-height:1.55}}
+.booking-rules-close{background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-secondary)}
+.booking-rules-close:hover{background:var(--theme-subtle);color:var(--theme-text)}
+:root[data-theme="dark"] .booking-rules-footer .button-dark{background:#c8f36b;color:#17291b}
+:root[data-theme="dark"] .booking-rules-footer .button-dark:hover{background:#d9fa94}
+
+/* Remaining hard-coded surfaces in booking, administration and reporting. */
+:root[data-theme="dark"] :is(.booking-form,.hold-payment-info,.admin-day-schedule,.admin-date-nav,.admin-push-settings,.booking-group-item,.booking-calendar-popover,.admin-time-adjustment,.report-filters,.report-kpi,.report-panel,.voucher-entry,.admin-voucher-card,.admin-booking-voucher,.special-rate-court,.voucher-settings-card){background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
+:root[data-theme="dark"] :is(.payment-transfer-note,.cash-payment-info,.admin-push-device,.admin-time-date-picker,.admin-time-picker-slot,.report-paddle-metrics>div,.details-page-panel .booking-summary-metrics>div,.admin-paddle-rental,.report-table th,.report-status,.admin-date-nav button,.booking-date-actions button,.admin-time-adjustment-controls button){background:var(--theme-subtle);border-color:var(--theme-border);color:var(--theme-text)}
+:root[data-theme="dark"] :is(.court-pill,.court-card-bottom a,.admin-time-open-button,.admin-time-picker-slot,.booking-calendar-day,.booking-calendar-heading button,.booking-summary-cancel){background:var(--theme-subtle);border-color:var(--theme-border);color:var(--theme-text)}
+:root[data-theme="dark"] :is(.admin-filters input,.admin-filters select,.customer-search,.report-date-fields input,.payment-method-field select,.admin-time-date-picker input,.booking-summary-modal .voucher-entry-controls input){background:#192a20;border-color:#506955;color:var(--theme-text)}
+:root[data-theme="dark"] :is(.booking-rules-content,.booking-rules-heading,.booking-rules-footer) .eyebrow{color:var(--theme-secondary)}
+:root[data-theme="dark"] :is(.booking-copy-reminder,.pending-booking-reference,.booking-date-block,.details-status){background:var(--theme-accent-surface);color:var(--theme-accent-text);border-color:var(--theme-border)}
+:root[data-theme="dark"] :is(.alert-error,.reject-booking-prompt,.court-block-remove,.admin-payment-form label.payment-field-shake input,.admin-payment-form label.payment-field-shake select){background:var(--theme-danger-surface);color:var(--theme-danger-text);border-color:#754b49}
+:root[data-theme="dark"] :is(.report-status.pending,.report-status.held,.report-status.partially_paid,.report-status.proof_submitted,.payment-status-pill.partially-paid,.booking-release-warning){background:#463d28;color:#f6dfab}
+:root[data-theme="dark"] :is(.report-status.cancelled,.report-status.rejected,.report-status.refunded,.payment-status-pill.unpaid){background:var(--theme-danger-surface);color:var(--theme-danger-text)}
+:root[data-theme="dark"] :is(.admin-time-picker-slot.selected,.booking-calendar-day.selected,.availability-day.active,.booking-hour-tile.selected){background:#c8f36b;border-color:#c8f36b;color:#17291b}
+:root[data-theme="dark"] :is(.booking-hour-tile.past-booked-done,.booking-hour-tile.past-unbooked-done){background:#303b34;border-color:#465249;color:#a9b8ac}
+:root[data-theme="dark"] :is(.admin-time-picker-slot.selected,.booking-calendar-day.selected,.availability-day.active,.booking-hour-tile.selected) :is(b,small,span){color:#17291b}
+:root[data-theme="dark"] :is(.admin-push-device small,.report-date-fields label,.admin-history-item small,.admin-empty-note,.booking-group-item small){color:var(--theme-secondary)}
+:root[data-theme="dark"] :is(.theme-toggle,button,input,select,textarea,a):focus-visible{outline:2px solid #b9e779;outline-offset:2px}
+:root[data-theme="dark"] :is(.hero-note b,.mobile-menu,.text-link,.landing-social-links a){color:var(--theme-text)}
+:root[data-theme="dark"] .mobile-menu:hover{background:var(--theme-subtle)}

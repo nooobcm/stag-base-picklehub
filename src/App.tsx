@@ -186,6 +186,7 @@ function ActivePromoNotice(){
 }
 
 function BookLink({to,className,children,ariaLabel}:{to:string;className?:string;children:React.ReactNode;ariaLabel?:string}){const showRules=useContext(BookingRulesContext);return <Link to={to} className={className} aria-label={ariaLabel} onClick={event=>{event.preventDefault();showRules(to)}}>{children}</Link>}
+function NavbarBookLink(){return <span className="nav-book-actions"><BookLink className="button button-dark nav-cta" to="/book">Book a court <ArrowUpRight size={16}/></BookLink></span>}
 
 const bookingRules=[
  'Courts are for pickleball. Other sports, recreational activities, and entertainment must be coordinated with and approved by management in advance.',
@@ -206,8 +207,13 @@ const bookingRules=[
 ]
 function BookingRulesDialog({onClose,onContinue,required=false}:{onClose:()=>void;onContinue:()=>void;required?:boolean}){useEffect(()=>{const handleKeyDown=(event:KeyboardEvent)=>{if(!required&&event.key==='Escape')onClose()};window.addEventListener('keydown',handleKeyDown);return()=>window.removeEventListener('keydown',handleKeyDown)},[onClose,required]);return <div className="booking-rules-backdrop" onMouseDown={event=>{if(!required&&event.target===event.currentTarget)onClose()}}><section className="booking-rules-dialog" role="dialog" aria-modal="true" aria-labelledby="booking-rules-title"><header className="booking-rules-heading"><span className="eyebrow">STAG BASE PICKLE HUB</span>{!required&&<button className="booking-rules-close" type="button" aria-label="Close rules" onClick={onClose}><X size={19}/></button>}<h2 id="booking-rules-title">PICKLEBALL COURT RULES</h2><p>Help us keep the courts safe, clean, and enjoyable for everyone. Please observe these rules:</p></header><div className="booking-rules-content"><ol>{bookingRules.map((rule,index)=><li key={rule}><span className="booking-rules-number">{index+1}.</span><span>{rule}</span></li>)}</ol><p className="booking-rules-thanks">Thank you for doing your part. Enjoy your game!</p></div><footer className="booking-rules-footer"><button type="button" className="button button-dark full-button" onClick={onContinue}>Agree &amp; Continue <ArrowRight size={16}/></button></footer></section></div>}
 
+function locationFromHash(){const id=window.location.hash.slice(1);return window.location.pathname==='/home'?(['home','courts','how-it-works','about-us','contact'].includes(id)?id:'home'):''}
 function Header({ user, admin, viewer=false, signOut, adminView=false }: { user: User | null; admin: boolean; viewer?:boolean; signOut: () => void; adminView?: boolean }) {
   const [open, setOpen] = useState(false)
+  const [activeSection,setActiveSection]=useState(()=>locationFromHash())
+  const [navIndicator,setNavIndicator]=useState<{x:number;y:number;width:number}|null>(null)
+  const sectionNavRef=useRef<HTMLElement>(null)
+  const navHoldUntil=useRef(0)
   const [clockNow,setClockNow]=useState(()=>new Date())
   const location=useLocation()
   const homeHref=location.pathname==='/home'?'#home':'/home#home'
@@ -216,11 +222,31 @@ function Header({ user, admin, viewer=false, signOut, adminView=false }: { user:
   const aboutHref=location.pathname==='/home'?'#about-us':'/home#about-us'
   const contactHref=location.pathname==='/home'?'#contact':'/home#contact'
   const compactAdminHeader=adminView&&user&&(admin||viewer)
+  const sectionLinks=[['home','Home',homeHref],['courts','The courts',courtsHref],['how-it-works','How it works',howItWorksHref],['about-us','About us',aboutHref],['contact','Contact',contactHref]]
+  useEffect(()=>{
+    if(location.pathname!=='/home'){setActiveSection('');setNavIndicator(null);return}
+    const fromHash=()=>{const id=window.location.hash.slice(1);setActiveSection(sectionLinks.some(([section])=>section===id)?id:'home');navHoldUntil.current=Date.now()+1000}
+    fromHash()
+    let frame=0
+    const update=()=>{frame=0;if(Date.now()<navHoldUntil.current)return;const threshold=(document.querySelector('.header')?.getBoundingClientRect().height||68)+window.innerHeight*.25;let current='home';for(const [id] of sectionLinks){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=threshold)current=id}if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-3)current='contact';setActiveSection(current)}
+    const onScroll=()=>{if(!frame)frame=window.requestAnimationFrame(update)}
+    const onPop=()=>{fromHash();window.setTimeout(onScroll,1050)}
+    window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('popstate',onPop);window.addEventListener('hashchange',onPop)
+    const timer=window.setTimeout(onScroll,1050)
+    return()=>{window.removeEventListener('scroll',onScroll);window.removeEventListener('popstate',onPop);window.removeEventListener('hashchange',onPop);window.clearTimeout(timer);if(frame)window.cancelAnimationFrame(frame)}
+  },[location.pathname,location.hash])
+  useEffect(()=>{
+    const nav=sectionNavRef.current
+    if(!nav||!activeSection){setNavIndicator(null);return}
+    let mounted=true
+    const measure=()=>{const label=nav.querySelector<HTMLElement>(`[data-nav-section="${activeSection}"] .nav-section-label`);if(!label||!label.getClientRects().length){setNavIndicator(null);return}let x=0,y=0;let node:HTMLElement|null=label;while(node&&node!==nav){x+=node.offsetLeft;y+=node.offsetTop;node=node.offsetParent as HTMLElement|null}if(node!==nav){setNavIndicator(null);return}setNavIndicator({x,y:y+label.offsetHeight+4,width:label.offsetWidth})}
+    measure();const observer=new ResizeObserver(measure);observer.observe(nav);nav.querySelectorAll('.nav-section-label').forEach(label=>observer.observe(label));void document.fonts.ready.then(()=>{if(mounted)measure()});window.addEventListener('resize',measure);return()=>{mounted=false;observer.disconnect();window.removeEventListener('resize',measure)}
+  },[activeSection,open,location.pathname])
   useEffect(()=>{if(!compactAdminHeader)return;const timer=window.setInterval(()=>setClockNow(new Date()),1000);return()=>window.clearInterval(timer)},[compactAdminHeader])
   return <header className={`header${compactAdminHeader?' header-admin':''}`}>{compactAdminHeader?<div className="brand admin-brand-mark"><span className="brand-mark"><img src="/stag-base-logo.png" alt="Stag Base logo" /></span><span>Stag Base<span className="brand-dot">.</span><small>PICKLE HUB</small></span></div>:<Link to="/" className="brand"><span className="brand-mark"><img src="/stag-base-logo.png" alt="Stag Base logo" /></span><span>Stag Base<span className="brand-dot">.</span><small>PICKLE HUB</small></span></Link>}
     {compactAdminHeader&&<div className="admin-current-datetime" aria-label="Current date and time"><span>{clockNow.toLocaleDateString('en-PH',{timeZone:'Asia/Manila',weekday:'long',month:'long',day:'numeric',year:'numeric'})}</span><b><Clock3 size={13}/>{clockNow.toLocaleTimeString('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit',second:'2-digit'})}</b></div>}
     {!compactAdminHeader&&<button className="mobile-menu" onClick={() => setOpen(!open)} aria-label="Toggle navigation">{open ? <X /> : <Menu />}</button>}
-    <nav className={open ? 'nav nav-open' : 'nav'}>{compactAdminHeader?<>{admin?<><NavLink to="/admin" end>Admin</NavLink><NavLink to="/admin/reports">Reports</NavLink></>:<NavLink to="/admin">Daily bookings</NavLink>}<button className="nav-login" onClick={signOut}>Sign out</button></>:<>{(!user||!admin)&&<><a href={homeHref} onClick={event=>{if(location.pathname==='/home'){event.preventDefault();window.history.pushState({},'',homeHref);smoothScrollToSection('home')}}}>Home</a><a href={courtsHref} onClick={event=>{if(location.pathname==='/home'){event.preventDefault();window.history.pushState({},'',courtsHref);smoothScrollToSection('courts')}}}>The courts</a><a href={howItWorksHref} onClick={event=>{if(location.pathname==='/home'){event.preventDefault();window.history.pushState({},'',howItWorksHref);smoothScrollToSection('how-it-works')}}}>How it works</a><a href={aboutHref} onClick={event=>{setOpen(false);if(location.pathname==='/home'){event.preventDefault();window.history.pushState({},'',aboutHref);smoothScrollToSection('about-us')}}}>About us</a><a href={contactHref} onClick={event=>{setOpen(false);if(location.pathname==='/home'){event.preventDefault();window.history.pushState({},'',contactHref);smoothScrollToSection('contact')}}}>Contact</a></>}{user ? <>{!admin&&!viewer&&<NavLink to="/dashboard">My bookings</NavLink>}{admin && <NavLink to="/admin">Admin</NavLink>}<button className="nav-login" onClick={signOut}>Sign out</button>{!admin&&!viewer&&<BookLink className="button button-dark nav-cta" to="/book">Book a court <ArrowUpRight size={16} /></BookLink>}</> : <BookLink className="button button-dark nav-cta" to="/book">Book a court <ArrowUpRight size={16} /></BookLink>}</>}</nav>
+    <nav ref={sectionNavRef} className={`nav${open?' nav-open':''}${!compactAdminHeader&&(!user||!admin)?' nav-with-sections':''}`}>{compactAdminHeader?<>{admin?<><NavLink to="/admin" end>Admin</NavLink><NavLink to="/admin/reports">Reports</NavLink></>:<NavLink to="/admin">Daily bookings</NavLink>}<button className="nav-login" onClick={signOut}>Sign out</button></>:<>{(!user||!admin)&&sectionLinks.map(([id,label,href])=><a key={id} href={href} data-nav-section={id} aria-current={activeSection===id?'location':undefined} onClick={event=>{setOpen(false);if(location.pathname==='/home'){event.preventDefault();navHoldUntil.current=Date.now()+1000;setActiveSection(id);window.history.pushState({},'',href);smoothScrollToSection(id);window.setTimeout(()=>{navHoldUntil.current=0},1050)}}}><span className="nav-section-label">{label}</span></a>)}{user ? <>{!admin&&!viewer&&<NavLink to="/dashboard">My bookings</NavLink>}{admin && <NavLink to="/admin">Admin</NavLink>}<button className="nav-login" onClick={signOut}>Sign out</button>{!admin&&!viewer&&<NavbarBookLink/>}</> : <NavbarBookLink/>}</>}{activeSection&&navIndicator&&<span className="nav-active-indicator" aria-hidden="true" style={{width:navIndicator.width,transform:`translate(${navIndicator.x}px,${navIndicator.y}px)`}}/>}</nav>
   </header>
 }
 
