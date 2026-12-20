@@ -1064,3 +1064,10 @@ body.report-print-mode .admin-dashboard-page>*:not(.admin-reports){display:none!
 .booking-summary-stack .booking-restored-notice p{font-size:9px;line-height:1.4;margin-top:2px}
 .booking-summary-stack .booking-restored-notice button{width:20px;height:20px}
 @media(max-width:680px){.booking-summary-stack{width:min(416px,calc(100vw - 24px))}}
+.booking-summary-stack{position:relative;display:block;max-height:none}
+.booking-summary-stack .booking-restored-notice{position:absolute;bottom:calc(100% + 8px);left:0;right:0}
+.booking-summary-stack:has(.booking-restored-notice) .booking-summary-modal{max-height:min(54dvh,calc(100dvh - 160px))}
+@media(max-width:680px){.booking-summary-stack:has(.booking-restored-notice) .booking-summary-modal{max-height:min(82dvh,calc(100dvh - 160px))}}
+.booking-summary-backdrop{display:block}
+.booking-summary-backdrop .booking-summary-stack{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);margin:0}
+.booking-summary-backdrop .booking-summary-modal{box-sizing:border-box;margin:0;overflow-y:auto}
