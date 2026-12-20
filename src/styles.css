@@ -1033,3 +1033,11 @@ body.report-print-mode .admin-dashboard-page>*:not(.admin-reports){display:none!
 .admin-voucher-form label small{font-size:10px;font-weight:400;color:#748071;margin-left:3px}
 .admin-voucher-form .voucher-enabled{height:40px;align-self:end;gap:8px}
 .admin-voucher-form .voucher-enabled input{width:16px;height:16px;margin:0;accent-color:#315626}
+.dual-court-picker-card .booking-hour-tile.past-unbooked-done{background:#e5e7e8;border-color:#cfd4d6;box-shadow:none;color:#68747a;cursor:default;opacity:1}
+.booking-hour-tile.past-unbooked-done .booking-hour-time{text-decoration:line-through;text-decoration-thickness:1.5px}
+.booking-hour-tile.past-unbooked-done .booking-hour-state{color:#68747a}
+.booking-hour-tile.past-unbooked-done .booking-promo-tag{background:#d5d9da;color:#59656b}
+.dual-court-picker-card .booking-hour-tile.past-booked-done{background:#e5e7e8;border-color:#cfd4d6;box-shadow:none;color:#68747a;cursor:default;opacity:1}
+.booking-hour-tile.past-booked-done .booking-hour-time{text-decoration:line-through;text-decoration-thickness:1.5px}
+.booking-hour-tile.past-booked-done .booking-hour-state{color:#68747a}
+.booking-hour-tile.past-booked-done .booking-promo-tag{background:#d5d9da;color:#59656b}
