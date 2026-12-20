@@ -387,10 +387,10 @@ function BookingPage() {
  const totalDue=Math.max(0,total-Number(voucher?.discount||0))+paddleFee
  useEffect(()=>{setPaddleCount(current=>Math.min(current,availablePaddles))},[availablePaddles])
  const selectedCourtCount=[1,2].filter(court=>counts[court]>0).length
- const emailIsValid=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim())
+ const emailIsValid=/^[^\s@]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.com$/i.test(contact.email.trim())
  const phoneDigits=contact.phone.replace(/\D/g,'')
  const phoneIsValid=phoneDigits.length===11
- const contactFieldErrors={name:contact.name.trim()?'':'Enter your full name or club name.',email:emailIsValid?'':'Enter a valid email address, such as you@example.com.',phone:phoneIsValid?'':'Enter a valid number with exactly 11 digits.',agreement:agreed?'':'Please accept the booking agreement to continue.'}
+ const contactFieldErrors={name:contact.name.trim()?'':'Enter your full name or club name.',email:emailIsValid?'':'Enter a valid email address ending in .com, such as you@example.com.',phone:phoneIsValid?'':'Enter a valid number with exactly 11 digits.',agreement:agreed?'':'Please accept the booking agreement to continue.'}
 
  useEffect(()=>{
    if(!supabase)return
