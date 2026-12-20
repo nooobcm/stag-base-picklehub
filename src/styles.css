@@ -574,7 +574,7 @@ body{min-width:0}
 .booking-summary-modal .summary-note{margin:8px 0 0;font-size:9px;line-height:1.4}
 .booking-summary-modal .booking-summary-close{position:sticky;top:0;float:right;margin:0 -10px -34px 0;z-index:2}
 .details-page-backdrop{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:20px;background:#13231bb8;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-.details-page-panel{width:min(550px,calc(100vw - 36px));max-height:min(54dvh,calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:20px 21px;background:#fff;border:1px solid #e0e7dc;border-radius:13px;box-shadow:0 24px 72px #08140d55}
+.details-page-panel{width:min(800px,calc(100vw - 36px));max-height:min(54dvh,calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:20px 21px;background:#fff;border:1px solid #e0e7dc;border-radius:13px;box-shadow:0 24px 72px #08140d55}
 .details-page-panel .page-intro{margin:0 0 13px}
 .details-page-panel .page-intro .eyebrow{font-size:8px}
 .details-page-panel .page-intro h1{font-size:23px;letter-spacing:-1.2px;margin:7px 0 5px}
@@ -1071,3 +1071,9 @@ body.report-print-mode .admin-dashboard-page>*:not(.admin-reports){display:none!
 .booking-summary-backdrop{display:block}
 .booking-summary-backdrop .booking-summary-stack{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);margin:0}
 .booking-summary-backdrop .booking-summary-modal{box-sizing:border-box;margin:0;overflow-y:auto}
+.booking-customer-contact .booking-customer-booked{grid-column:1/-1}
+.details-facts .badge{justify-self:start}
+.booking-reference-highlight{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 9px;margin:12px 0;color:#34512e}
+.booking-reference-highlight span{font:600 11px Poppins,sans-serif}
+.booking-reference-highlight strong{font:700 17px/1.2 Poppins,sans-serif;letter-spacing:.06em;color:#193426;overflow-wrap:anywhere}
+@media(max-width:680px){.booking-reference-highlight strong{font-size:15px}}
