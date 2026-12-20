@@ -532,8 +532,9 @@ function BookingPage() {
        </div>
      </section>
      {error&&!showSummary&&<div className="alert alert-error" role="alert">{error}</div>}
-     {showSummary&&createPortal(<div className="booking-summary-backdrop"><aside className="booking-summary booking-summary-modal">
+     {showSummary&&createPortal(<div className="booking-summary-backdrop"><div className="booking-summary-stack">
        {restoredNotice&&<div className="booking-restored-notice" role="status"><div><b>You have an unfinished booking</b><p>We restored your selected times and booking details. Review them and select Book now to submit, or Cancel to release the hold.</p></div><button type="button" aria-label="Dismiss booking restored notice" onClick={()=>setRestoredNotice(false)}><X size={15}/></button></div>}
+       <aside className="booking-summary booking-summary-modal">
        <span className="eyebrow">YOUR GAME PLAN</span><h3>Booking summary</h3>
        <div className="summary-line"><span>Date</span><b>{new Date(`${date}T12:00:00`).toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</b></div>
        {[1,2].filter(court=>counts[court]>0).map(court=><div className="dual-booking-summary" key={court}><b>{court===1?'The Basic · Court 1':'The Pro · Court 2'}</b><div className="court-summary-row"><span>Court Time:</span><strong>{slotRanges(selected[court])}</strong></div><div className="court-summary-row"><span>Court Fee:</span><strong>{courtRateGroups(court,date,selected[court],rateFor).map(group=><span key={group.rate}>{peso(group.rate)}/hour × {group.hours.length} hour{group.hours.length===1?'':'s'} ({slotRanges(group.hours)})</span>)}</strong></div><div className="court-summary-row court-summary-subtotal"><span>Total:</span><strong>{peso(courtRateGroups(court,date,selected[court],rateFor).reduce((sum,group)=>sum+group.subtotal,0))}</strong></div></div>)}
@@ -547,7 +548,7 @@ function BookingPage() {
        {releasingHold&&<div className="booking-release-warning" role="status"><span className="booking-release-spinner" aria-hidden="true"/> Releasing booking hold…</div>}
        <div className="booking-summary-actions"><button type="button" className="button booking-summary-cancel" onClick={()=>void cancelAndLeave()} disabled={busy||voucherBusy||releasingHold}><span className="booking-cancel-icon" aria-hidden="true"><X size={13} strokeWidth={2.5}/></span> Cancel</button><button type="button" className="button button-dark full-button" onClick={book} disabled={busy||voucherBusy||releasingHold}>{busy?'Submitting booking…':'Book now'} <ArrowRight size={16}/></button></div>
        <p className="summary-note"><ShieldCheck size={14}/> Your booking is sent to the admin for confirmation and the selected hours are reserved. Payment is optional. If paying online, send at least 50% within 5 hours; you can also pay in full or pay cash at the court.</p>
-     </aside></div>,document.body)}
+     </aside></div></div>,document.body)}
    </div>
    {selectedCourtCount>0&&<div className="booking-selection-snackbar"><div className="booking-selection-copy"><b>{selectedCourtCount} court{selectedCourtCount===1?'':'s'} selected</b><div>{[1,2].filter(court=>counts[court]>0).map(court=><span key={court}>{court===1?'Court 1':'Court 2'} · {peso(courtRateGroups(court,date,selected[court],rateFor).reduce((sum,group)=>sum+group.subtotal,0))} · {counts[court]} hour{counts[court]===1?'':'s'}</span>)}</div></div><div className="booking-selection-actions"><button type="button" className="button button-dark" onClick={()=>void openSummary()} disabled={busy}>{busy?'Reserving selected times…':'Continue booking'} <ArrowRight size={16}/></button><button type="button" className="booking-clear-selection" onClick={()=>setSelected({1:[],2:[]})}>Clear selection</button></div></div>}
  </main>

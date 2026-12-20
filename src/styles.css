@@ -1057,3 +1057,10 @@ body.report-print-mode .admin-dashboard-page>*:not(.admin-reports){display:none!
 .booking-restored-notice b{font-size:13px}.booking-restored-notice p{margin:4px 0 0;font-size:11px;line-height:1.5;color:#53674b}
 .booking-restored-notice button{display:grid;place-items:center;flex-shrink:0;width:24px;height:24px;border:0;border-radius:50%;background:#dcecc8;color:#476338;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.booking-restored-notice{animation:none}}
+.booking-summary-stack{display:flex;flex-direction:column;gap:8px;width:min(432px,calc(100vw - 36px));max-height:100%;min-height:0}
+.booking-summary-stack .booking-summary-modal{width:100%;margin:0;min-height:0;flex:0 1 auto}
+.booking-summary-stack .booking-restored-notice{margin:0;padding:8px 10px;gap:7px;border-radius:8px;flex-shrink:0;box-shadow:0 5px 18px #10201725}
+.booking-summary-stack .booking-restored-notice b{font-size:11px}
+.booking-summary-stack .booking-restored-notice p{font-size:9px;line-height:1.4;margin-top:2px}
+.booking-summary-stack .booking-restored-notice button{width:20px;height:20px}
+@media(max-width:680px){.booking-summary-stack{width:min(416px,calc(100vw - 24px))}}
