@@ -1041,3 +1041,19 @@ body.report-print-mode .admin-dashboard-page>*:not(.admin-reports){display:none!
 .booking-hour-tile.past-booked-done .booking-hour-time{text-decoration:line-through;text-decoration-thickness:1.5px}
 .booking-hour-tile.past-booked-done .booking-hour-state{color:#68747a}
 .booking-hour-tile.past-booked-done .booking-promo-tag{background:#d5d9da;color:#59656b}
+.paddle-rental-summary{margin:8px 0;padding:9px 11px;border-radius:9px}
+.paddle-rental-heading{gap:8px;align-items:center}
+.paddle-rental-heading>div:first-child{gap:2px}
+.paddle-rental-heading>div:first-child>b{display:flex;align-items:center;gap:5px;font-size:12px}
+.paddle-rental-heading>div:first-child>b span{margin-left:1px;font-size:10px}
+.paddle-rental-icon{width:22px;height:22px;color:#496b35;flex-shrink:0}
+.paddle-rental-heading small{font-size:10px}
+.paddle-quantity{gap:6px}.paddle-quantity button{width:28px;height:28px;border-radius:6px;font-size:16px}
+.paddle-stock-meter{margin-top:6px;padding:5px 8px;gap:6px;border-radius:6px}
+.paddle-stock-meter strong{font-size:18px}.paddle-stock-meter span{font-size:11px}.paddle-stock-meter small{font-size:9px}
+.paddle-rental-line{margin-top:6px;padding-top:6px;font-size:11px}
+@media(max-width:380px){.paddle-rental-summary{padding:8px}.paddle-stock-meter small{font-size:8px}.paddle-rental-icon{width:18px;height:18px}}
+.booking-restored-notice{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:10px 0 14px;padding:11px 12px;border:1px solid #c9dfaa;border-radius:9px;background:#eef7df;color:#35562b;animation:voucher-pop .3s ease-out}
+.booking-restored-notice b{font-size:13px}.booking-restored-notice p{margin:4px 0 0;font-size:11px;line-height:1.5;color:#53674b}
+.booking-restored-notice button{display:grid;place-items:center;flex-shrink:0;width:24px;height:24px;border:0;border-radius:50%;background:#dcecc8;color:#476338;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.booking-restored-notice{animation:none}}
