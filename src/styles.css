@@ -1080,3 +1080,47 @@ body.report-print-mode .admin-dashboard-page>*:not(.admin-reports){display:none!
 .pending-booking-reference{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px 7px;padding:4px 8px;border:1px solid #d7e5c7;border-radius:6px;background:#f0f6e7;color:#365331}
 .pending-booking-reference small{font:600 10px/1.3 Poppins,sans-serif}
 .pending-booking-reference b{font:700 14px/1.3 Poppins,sans-serif;letter-spacing:.035em;color:#233c29}
+/* Admin booking cards */
+.admin-dashboard-page .proof-list{gap:8px}
+.admin-dashboard-page .proof-card{padding:12px 15px;gap:12px;border-color:#dfe6dc;border-radius:11px;box-shadow:0 2px 8px #213b2708;align-items:center}
+.admin-dashboard-page .proof-info{flex:1;min-width:0}
+.admin-dashboard-page .pending-booking-reference{padding:3px 7px}
+.admin-dashboard-page .pending-booking-reference b{font-size:12px}
+.admin-dashboard-page .pending-customer-name{font-size:18px!important;line-height:1.25;margin:5px 0 2px!important;overflow-wrap:anywhere}
+.admin-dashboard-page .proof-info p{margin:0 0 2px;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.admin-dashboard-page .pending-booking-facts{margin:9px 0 7px;gap:7px 14px;max-width:none}
+.admin-dashboard-page .pending-booking-facts>div{gap:2px}
+.admin-dashboard-page .pending-booking-facts small{font-size:9px;letter-spacing:.65px}
+.admin-dashboard-page .pending-booking-facts b{font-size:13px;line-height:1.35}
+.admin-dashboard-page .proof-actions{width:min(100%,220px);gap:6px}
+.admin-dashboard-page .proof-actions>.button{min-height:36px;padding:7px 10px;font-size:11px;border-radius:7px}
+.admin-dashboard-page .admin-court-schedule{padding:12px 15px;border-radius:11px}
+.admin-dashboard-page .admin-court-schedule-content.is-open .admin-court-schedule-inner{padding-top:8px}
+.admin-dashboard-page .admin-court-schedule .booking-list{gap:6px}
+.admin-dashboard-page .admin-court-schedule .booking-row{padding:7px 10px;gap:5px 10px;border-radius:8px}
+.admin-dashboard-page .admin-court-schedule .booking-info>.eyebrow{display:block;font-size:9px;letter-spacing:.5px}
+.admin-dashboard-page .admin-court-schedule .booking-info>p:not(.booking-customer-name){display:block;font-size:10px;margin:1px 0}
+.admin-dashboard-page .admin-court-schedule .booking-info h3,.admin-dashboard-page .admin-court-schedule .booking-customer-name{font-size:13px}
+.admin-dashboard-page .admin-filters{gap:7px;margin-bottom:9px}
+.admin-dashboard-page .admin-filters input,.admin-dashboard-page .admin-filters select{border:1px solid #dce4d8;border-radius:7px;background:#fff;color:#344536}
+.reject-booking-control{min-width:0}
+.reject-booking-control>.button{width:100%;min-height:36px;padding:7px 10px;font-size:11px;border-radius:7px}
+.reject-booking-control.is-open{grid-column:1/-1}
+.reject-booking-prompt{padding:10px;border:1px solid #e8c8c3;background:#fff5f3;border-radius:8px;color:#703a35}
+.reject-booking-prompt strong{font:700 14px/1.3 Poppins,sans-serif}
+.reject-booking-prompt p{margin:3px 0 8px!important;font-size:11px!important;line-height:1.4}
+.reject-booking-prompt>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.reject-booking-prompt .button{min-height:34px;padding:6px 10px;font-size:11px}
+@media(max-width:760px){.reject-booking-control>.button,.reject-booking-prompt .button{min-height:44px}}
+@media(min-width:761px){.admin-dashboard-page .proof-actions{grid-template-columns:1fr 1fr;width:min(100%,230px)}.admin-dashboard-page .proof-actions.proof-review-actions{grid-template-columns:1fr;width:min(100%,250px)}}
+@media(max-width:760px){
+ .admin-dashboard-page .proof-card{flex-direction:column;align-items:stretch;padding:10px 11px;gap:8px}
+ .admin-dashboard-page .pending-booking-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin:7px 0 5px}
+ .admin-dashboard-page .pending-booking-facts b{font-size:12px}
+ .admin-dashboard-page .proof-actions{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .admin-dashboard-page .proof-actions>.button{min-height:44px}
+ .admin-dashboard-page .proof-review-actions>label,.admin-dashboard-page .proof-review-actions>small{grid-column:1/-1}
+ .admin-dashboard-page .admin-court-schedule{padding:10px 9px}
+ .admin-dashboard-page .admin-court-schedule .booking-row{padding:7px;gap:4px 8px}
+ .admin-dashboard-page .admin-court-schedule .booking-info h3,.admin-dashboard-page .admin-court-schedule .booking-customer-name{font-size:12px}
+}
