@@ -974,3 +974,62 @@ body.report-print-mode .admin-dashboard-page>*:not(.admin-reports){display:none!
 .admin-time-picker-modal .admin-time-save{display:flex;width:min(280px,100%);margin:16px auto 0;justify-content:center}
 .admin-time-picker-modal .admin-time-picker-court-heading>span{max-width:60%;line-height:1.4}
 
+/* Booking vouchers */
+.voucher-entry{margin:16px 0;padding:15px;border:1px solid #d5e1ce;border-radius:14px;background:#f2f6ed}
+.voucher-entry-heading,.voucher-entry-controls,.voucher-applied,.voucher-summary-discount,.admin-booking-voucher,.voucher-form-actions,.voucher-card-actions{display:flex;align-items:center;gap:10px}
+.voucher-entry-heading{color:#233a2b;margin-bottom:10px}.voucher-entry-heading small{color:#69776b}
+.voucher-entry-controls input{flex:1;min-width:0}.voucher-entry-controls button{flex-shrink:0}
+.voucher-applied{margin-top:10px;padding:9px 12px;border-radius:9px;background:#e1f2bf;color:#315626;animation:voucher-pop .35s ease-out}
+.voucher-applied b,.voucher-summary-discount b{margin-left:auto}.voucher-summary-discount{color:#35652a;padding:8px 0;font-weight:600}
+@keyframes voucher-pop{from{opacity:0;transform:translateY(5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.voucher-error{color:#a52a30;font-size:.86rem;margin:8px 0 0}.voucher-message{color:#35652a}
+.admin-voucher-panel{padding:16px}.admin-voucher-form,.admin-voucher-list{display:grid;gap:12px;margin-top:14px}
+.admin-voucher-form{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.admin-voucher-form label{display:grid;gap:5px;font-weight:600}
+.admin-voucher-form .voucher-enabled{display:flex;align-items:center}.voucher-form-actions{grid-column:1/-1;flex-wrap:wrap}
+.admin-voucher-card,.admin-booking-voucher{border:1px solid #d6dfd2;border-radius:12px;padding:12px;background:#f3f6ed}
+.admin-voucher-card,.admin-booking-voucher{justify-content:space-between;flex-wrap:wrap}.admin-voucher-card>div:first-child,.admin-booking-voucher>div{display:grid;gap:4px}
+.admin-voucher-card small,.admin-voucher-card span,.admin-booking-voucher span{color:#59695d;font-size:.85rem}
+.voucher-card-actions{flex-wrap:wrap}.voucher-delete{border:0;background:transparent;color:#a52a30;cursor:pointer}.admin-booking-voucher{margin:12px 0}
+@media(prefers-reduced-motion:reduce){.voucher-applied{animation:none}}
+.admin-voucher-tools{margin:0 0 36px}
+.admin-voucher-panel{padding:18px 20px 22px;border-top:1px solid #edf0e9}
+.voucher-panel-intro{margin-bottom:16px}
+.voucher-panel-intro h2{margin:5px 0;color:#29392c;font-size:20px}
+.voucher-panel-intro p,.voucher-settings-card header p{margin:0;color:#788277;font-size:13px;line-height:1.5}
+.voucher-settings-card{padding:16px;border:1px solid #e0e6db;border-radius:14px;background:#fbfcf9}
+.voucher-settings-card header h3,.voucher-list-heading h3{margin:0 0 4px;font-size:17px;color:#29392c}
+.admin-voucher-form{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.admin-voucher-form label{min-width:0;color:#536052;font-size:11px;font-weight:700}
+.admin-voucher-form input:not([type=checkbox]),.admin-voucher-form select{width:100%;min-width:0;height:40px;padding:0 10px;border:1px solid #d6ded2;border-radius:8px;background:white;color:#203529;font:inherit;font-size:13px}
+.voucher-form-actions .button{min-height:39px;padding:0 14px}
+.voucher-list-heading{display:flex;align-items:center;justify-content:space-between;margin-top:20px;gap:10px}
+.voucher-list-heading span{color:#748071;font-size:12px}
+.admin-voucher-list{margin-top:8px;gap:8px}
+.admin-voucher-card{display:flex;align-items:center;gap:10px;background:white;border:1px solid #e2e7dd;border-radius:9px;padding:10px 11px}
+.admin-voucher-card b{color:#385d32;font-size:13px;overflow-wrap:anywhere}
+.voucher-card-actions .button{font-size:11px;min-height:30px;padding:0 10px}
+@media(max-width:760px){.admin-voucher-panel{padding:14px}.voucher-settings-card{padding:13px}.admin-voucher-form{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-voucher-card{align-items:flex-start;flex-direction:column}}
+@media(max-width:390px){.admin-voucher-form{grid-template-columns:minmax(0,1fr)}}
+.booking-summary-modal .voucher-entry{margin:8px 0 12px;padding:10px 0 0;border:0;border-top:1px solid #dfe6d9;border-radius:0;background:transparent}
+.booking-summary-modal .voucher-entry-heading{gap:5px;margin-bottom:5px;color:#5b6758;font-size:9px;font-weight:700}
+.booking-summary-modal .voucher-entry-heading svg{width:13px;height:13px;color:#68863f}
+.booking-summary-modal .voucher-entry-heading small{font-size:9px;font-weight:400}
+.booking-summary-modal .voucher-entry-controls{gap:8px}
+.booking-summary-modal .voucher-entry-controls input{height:34px;width:100%;border:1px solid #dce3d8;border-radius:5px;padding:0 9px;background:#fff;color:#263429;font:400 10px 'Poppins',sans-serif}
+.booking-summary-modal .voucher-entry-controls input:focus{outline:2px solid #a6bf83;border-color:transparent}
+.booking-summary-modal .voucher-entry-controls .button{min-height:34px;padding:0 12px;font-size:10px;border-radius:5px}
+.booking-summary-modal .voucher-applied{margin-top:6px;padding:6px 8px;font-size:10px}
+.booking-summary-actions{display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,2fr);gap:9px;margin-top:10px}
+.booking-summary-actions .button{width:100%;min-width:0;margin:0}
+.booking-summary-cancel{background:#fff;border:1px solid #dce3d8;color:#713a3a;display:flex;align-items:center;justify-content:center;gap:6px}
+.booking-summary-cancel:hover{background:#fff3f2;border-color:#d9a4a0}
+.booking-cancel-icon{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#7c3035;color:#fff;flex-shrink:0}
+.booking-release-warning{display:flex;align-items:center;gap:9px;margin:10px 0;padding:10px 12px;border:1px solid #e1c58b;border-radius:8px;background:#fff4d9;color:#76501b;font-size:12px;font-weight:600}
+.booking-release-spinner{width:15px;height:15px;border:2px solid #d9b979;border-top-color:#76501b;border-radius:50%;animation:booking-release-spin .8s linear infinite}
+@keyframes booking-release-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.booking-release-spinner{animation:none}}
+.admin-voucher-form{align-items:end;column-gap:14px;row-gap:12px}
+.admin-voucher-form label:not(.voucher-enabled){grid-template-rows:18px 40px;align-items:center;gap:5px}
+.admin-voucher-form label small{font-size:10px;font-weight:400;color:#748071;margin-left:3px}
+.admin-voucher-form .voucher-enabled{height:40px;align-self:end;gap:8px}
+.admin-voucher-form .voucher-enabled input{width:16px;height:16px;margin:0;accent-color:#315626}
