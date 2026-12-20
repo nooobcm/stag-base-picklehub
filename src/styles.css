@@ -725,6 +725,10 @@ html.customer-side-active #root{position:relative;isolation:isolate}
 .admin-time-picker-modal .admin-time-picker-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .admin-time-picker-modal .admin-time-picker-slot{min-height:66px;padding:9px 5px}
 .admin-time-picker-modal .admin-time-picker-slot b{font-size:12px}
+.admin-time-picker-slot .time-slot-past{text-decoration:line-through;text-decoration-thickness:1.5px}
+.admin-time-picker-slot:has(.time-slot-past){background:#eef0ef;border-color:#dce0dd;color:#737a75}
+.admin-time-picker-slot:has(.time-slot-past) span{color:#737a75}
+.admin-time-picker-slot.selected:has(.time-slot-past){border-color:#718378;background:#dce4df;color:#47594c}
 .admin-time-picker-modal .admin-time-picker-slot span{font-size:11px}
 .admin-time-date-picker{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8faf6;color:var(--ink);font-size:13px;font-weight:600}
 .admin-time-date-picker input{width:min(230px,60%);min-height:40px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}
@@ -970,7 +974,3 @@ body.report-print-mode .admin-dashboard-page>*:not(.admin-reports){display:none!
 .admin-time-picker-modal .admin-time-save{display:flex;width:min(280px,100%);margin:16px auto 0;justify-content:center}
 .admin-time-picker-modal .admin-time-picker-court-heading>span{max-width:60%;line-height:1.4}
 
-.admin-time-court-chooser{display:flex;align-items:center;gap:10px;margin:12px 0}
-.admin-time-court-chooser>span{color:var(--muted);font-size:12px;font-weight:700}
-.admin-time-court-chooser select{min-width:210px;height:38px;padding:0 10px;border:1px solid #d7dce3;border-radius:8px;background:#fff;color:var(--ink);font:600 12px 'Poppins',sans-serif}
-@media(max-width:680px){.admin-time-court-chooser{align-items:flex-start;flex-direction:column;gap:6px}.admin-time-court-chooser select{width:100%;min-width:0}}
