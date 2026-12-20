@@ -765,7 +765,7 @@ html.customer-side-active{background-image:radial-gradient(ellipse at 8% 15%,#c8
  .booking-selection-actions>.button{min-width:102px;min-height:38px;padding:8px 10px;font-size:11px}
  .booking-clear-selection{font-size:10px}
  .booking-summary-backdrop{padding:12px}
- .booking-summary.booking-summary-modal{width:min(416px,calc(100vw - 24px));max-width:416px;max-height:min(72dvh,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));margin:auto;padding:18px 15px}
+ .booking-summary.booking-summary-modal{width:min(416px,calc(100vw - 24px));max-width:416px;max-height:min(82dvh,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));margin:auto;padding:18px 15px}
  .booking-summary-modal>h3{font-size:20px;margin:3px 0 10px}
  .booking-summary-modal .guest-contact-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:9px}
  .booking-summary-modal .guest-contact-fields>h4,.booking-summary-modal .guest-contact-fields>p,.booking-summary-modal .guest-contact-fields>label:last-child{grid-column:1/-1}
