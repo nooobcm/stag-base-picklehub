@@ -1,0 +1,4 @@
+export function AboutUsPage() {
+  return <section className="about-section" id="about-us" aria-labelledby="about-title"><div className="about-copy"><span className="eyebrow">OUR STORY · ROOTED IN FAMILY</span><h2 id="about-title">Welcome to <em>Stagbase Pickle Hub</em></h2><p>STAG stands for Santiago, our family name. We started Stagbase to give families, friends, and neighbors a place to get together and play. Whether you’re picking up a paddle for the first time or back for a rematch, you’re welcome at the Base.</p></div><div className="about-mark" aria-hidden="true"><span className="about-mark-ball">✳</span><span className="about-mark-name">STAG</span><span className="about-mark-caption">SANTIAGO · FAMILY NAME</span><span className="about-mark-rule"/><span className="about-mark-line">A place to meet.<br/>A reason to play.</span></div></section>
+}
+

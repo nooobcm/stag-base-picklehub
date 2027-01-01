@@ -1,0 +1,6 @@
+import { useEffect, useState } from 'react'
+import { supabase } from '../../lib/supabase'
+import { Link } from 'react-router-dom'
+import { ArrowUpRight } from 'lucide-react'
+
+export function Footer(){const [facility,setFacility]=useState<{name?:string;city?:string;contact?:string}>({});useEffect(()=>{if(supabase)supabase.from('app_settings').select('value').eq('key','facility').maybeSingle().then(({data})=>setFacility(data?.value||{}))},[]);return <footer className="footer"><div className="footer-top"><Link to="/" className="brand"><span className="brand-mark"><img src="/stag-base-logo.png" alt="Stag Base logo"/></span><span>Stag Base<span className="brand-dot">.</span><small>PICKLE HUB</small></span></Link><p>Good games happen here.<br/>See you on the court.{facility.contact&&<><br/><span className="footer-contact">{facility.contact}</span></>}</p><Link className="footer-owner-login" to="/login?next=%2Fadmin">Owner sign in <ArrowUpRight size={12}/></Link></div><div className="footer-bottom"><span>© 2026 {facility.name||'Stag Base Pickle Hub'} · {facility.city||'Manila, Philippines'}</span><a className="footer-dev" href="https://www.facebook.com/cm.estolloso/" target="_blank" rel="noreferrer">dev: cm.estolloso</a><span>GOOD GAMES. GREAT PEOPLE. <span className="brand-dot">✳</span></span></div></footer>}

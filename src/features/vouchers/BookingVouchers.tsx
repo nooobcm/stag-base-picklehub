@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Check, ChevronDown, Ticket, Trash2 } from 'lucide-react'
-import { supabase, peso } from './lib/supabase'
+import { supabase, peso } from '../../lib/supabase'
 
 export type AppliedVoucher = { code: string; discount: number }
 export function AdminBookingVoucher({ booking, onRemoved }: {

@@ -1,0 +1,24 @@
+import { useEffect } from 'react'
+import { ArrowRight, ArrowUpRight, Clock3, CreditCard, Sparkles, UserRound } from 'lucide-react'
+import { useCourtPricing } from '../../features/courts/courtPricing'
+import { BookLink } from '../../features/bookings/BookingRules'
+import { CourtsPage } from './CourtsPage'
+import { HowItWorksPage } from './HowItWorksPage'
+import { AboutUsPage } from './AboutUsPage'
+import { ContactPage } from './ContactPage'
+
+export function HomePage() {
+  const {rates}=useCourtPricing()
+  useEffect(()=>{const root=document.documentElement;root.classList.add('landing-page-active');const targets=Array.from(document.querySelectorAll<HTMLElement>('.landing-page > section,.landing-page .hero-copy,.landing-page .hero-art,.landing-page .hero-bottom,.landing-page .info-strip > div,.landing-page .section-heading,.landing-page .court-card,.landing-page .how-title,.landing-page .step,.landing-page .cta-band > div,.landing-page .landing-social-links > a'));if(!('IntersectionObserver'in window)){targets.forEach(target=>target.classList.add('is-revealed'));return()=>{root.classList.remove('landing-page-active');targets.forEach(target=>target.classList.remove('is-revealed'))}}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{entry.target.classList.toggle('is-revealed',entry.isIntersecting)}),{threshold:.12,rootMargin:'0px 0px -8% 0px'});root.classList.add('landing-reveal-ready');targets.forEach(target=>observer.observe(target));return()=>{observer.disconnect();root.classList.remove('landing-page-active','landing-reveal-ready');targets.forEach(target=>target.classList.remove('is-revealed'))}},[])
+  return <main className="landing-page">
+    <section className="hero" id="home"><div className="hero-copy"><span className="eyebrow"><span className="live-dot" /> OPEN DAILY · 6 AM — 11 PM</span><h1>Bring your people.<br /><em>Play pickleball.</em></h1><p className="hero-sub">Your neighborhood pickleball spot for easy rallies, new friends, and a little friendly competition.</p><div className="hero-actions"><BookLink className="button button-lime" to="/book">Find your court <ArrowRight size={17} /></BookLink><a className="text-link" href="#courts">Explore the club <ArrowRight size={16} /></a></div><div className="hero-note"><div className="avatar-stack"><span>J</span><span>M</span><span>A</span><span>+</span></div><span><b>Your court is waiting.</b><br />Make today a little more active.</span></div></div><div className="hero-art"><div className="hero-glow" /><svg className="hero-vector-ball" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="#c8f36b"/><circle cx="40" cy="40" r="29" fill="none" stroke="#173124" strokeOpacity=".16" strokeWidth="1.5"/><g fill="#173124" fillOpacity=".48"><circle cx="27" cy="29" r="2.3"/><circle cx="42" cy="23" r="2.3"/><circle cx="55" cy="32" r="2.3"/><circle cx="25" cy="45" r="2.3"/><circle cx="41" cy="42" r="2.3"/><circle cx="55" cy="49" r="2.3"/><circle cx="35" cy="57" r="2.3"/></g></svg><div className="court-graphic"><div className="court-label">STAG BASE PICKLE HUB</div><div className="court-boundary"><div className="court-center"/><div className="court-net"/><div className="kitchen left"/><div className="kitchen right"/><span className="court-number">01</span><span className="court-number right-number">02</span><div className="ball"><span /></div></div><div className="court-caption"><span><b>Play your way.</b> <span className="muted">Stay for one more.</span></span><span className="caption-arrow"><ArrowUpRight size={19}/></span></div></div><span className="art-tag tag-one"><Sparkles size={14}/> ALL LEVELS WELCOME</span><span className="art-tag tag-two"><span className="live-dot"/> GOOD ENERGY ONLY</span></div><div className="hero-bottom"><span>01 / 02 COURTS</span><span className="bottom-rule"/><span>SWIPE INTO A BETTER DAY</span><ArrowRight size={15}/></div></section>
+
+    <section className="info-strip"><div><span className="strip-icon"><Clock3 /></span><span><small>EVERY DAY</small><b>6:00 AM – 11:00 PM</b></span></div><div><span className="strip-icon"><CreditCard /></span><span><small>COURT PRICING</small><b>₱{Math.min(rates[1],rates[2])}–₱{Math.max(rates[1],rates[2])} <i>/ court / hour</i></b></span></div><div><span className="strip-icon"><UserRound /></span><span><small>BRING YOUR CREW</small><b>All skill levels welcome</b></span></div><div className="strip-cta"><a href="#courts">See the courts <ArrowRight size={16}/></a></div></section>
+    <CourtsPage/>
+    <HowItWorksPage/>
+    <section className="cta-band"><div><span className="eyebrow">YOUR PEOPLE ARE WAITING</span><h2>One more game?</h2><p>Make space for a little more fun this week.</p></div><BookLink className="button button-lime" to="/book">Book your court <ArrowRight size={17}/></BookLink><span className="cta-orb"/></section>
+    <AboutUsPage/>
+    <ContactPage/>
+  </main>
+}
+

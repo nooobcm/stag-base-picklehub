@@ -1,4 +1,4 @@
-import { supabase } from './lib/supabase'
+import { supabase } from '../../lib/supabase'
 import { expenseReceiptExtension, validateExpenseReceipt } from './expenseReceiptValidation'
 export { validateExpenseReceipt } from './expenseReceiptValidation'
 

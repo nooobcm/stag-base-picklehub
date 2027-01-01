@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { expenseTotal, expenseAverage, filterExpenses, emptyExpenseFilters, validExpenseDate, expenseCsv } from '../src/expenseMath.ts'
+import { expenseTotal, expenseAverage, filterExpenses, emptyExpenseFilters, validExpenseDate, expenseCsv } from '../src/features/expenses/expenseMath.ts'
 
 const rows = [
   { id:'1', title:'Water', amount:100.25, category_id:'a', expense_date:'2026-01-02', payment_method:'Cash', description:'Utility bill', created_at:'2026-01-02', updated_at:'2026-01-02', receipt_file_path:null },

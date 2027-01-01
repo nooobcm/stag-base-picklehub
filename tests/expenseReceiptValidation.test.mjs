@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { expenseReceiptAccept, expenseReceiptExtension, validateExpenseReceipt } from '../src/expenseReceiptValidation.ts'
+import { expenseReceiptAccept, expenseReceiptExtension, validateExpenseReceipt } from '../src/features/expenses/expenseReceiptValidation.ts'
 
 test('accepts the three image formats through the 5 MB limit', () => {
  assert.equal(expenseReceiptAccept, 'image/jpeg,image/png,image/webp')

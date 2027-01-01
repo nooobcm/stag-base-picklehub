@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Activity, Banknote, Building2, CalendarDays, Car, Check, CircleDollarSign, ClipboardList, Coins, Download, Droplets, FileText, Hammer, Lightbulb, Megaphone, Monitor, Package, Pencil, Plus, Shield, ShoppingBag, Trash2, Users, Wrench, X } from 'lucide-react'
-import { supabase, peso } from './lib/supabase'
-import { emptyExpenseFilters, expenseAverage, expenseCsv, expenseTotal, filterExpenses, validExpenseDate, type Expense, type ExpenseCategory, type ExpenseFilters } from './expenseMath'
-import { expenseReceiptLink, removeExpenseReceipt, uploadExpenseReceipt, validateExpenseReceipt } from './expenseReceipts'
-import { expenseReceiptAccept } from './expenseReceiptValidation'
-import './expenses.css'
+import { supabase, peso } from '../../lib/supabase'
+import { emptyExpenseFilters, expenseAverage, expenseCsv, expenseTotal, filterExpenses, validExpenseDate, type Expense, type ExpenseCategory, type ExpenseFilters } from '../../features/expenses/expenseMath'
+import { expenseReceiptLink, removeExpenseReceipt, uploadExpenseReceipt, validateExpenseReceipt } from '../../features/expenses/expenseReceipts'
+import { expenseReceiptAccept } from '../../features/expenses/expenseReceiptValidation'
+import '../../features/expenses/expenses.css'
 
 const methods=['Cash','GCash','Bank Transfer','Other']
 const icons=[Lightbulb,Wrench,Hammer,Package,Droplets,Building2,Users,ClipboardList,Megaphone,Monitor,FileText,Car,Shield,Coins,ShoppingBag]
