@@ -1,0 +1,25 @@
+/* Animate native expandable cards while preserving their built-in semantics. */
+@supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+  details {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+    transition: height .3s ease, opacity .24s ease,
+      content-visibility .3s allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details::details-content,
+  .admin-payment-panel-content,
+  .admin-court-schedule-content {
+    transition: none !important;
+  }
+}

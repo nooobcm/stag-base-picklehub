@@ -1,8 +1,9 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type InvalidEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type InvalidEvent, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { createPortal } from 'react-dom'
-import { ArrowRight, ArrowUpRight, BarChart3, Bell, BellOff, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, CreditCard, Download, Facebook, FileCheck2, LayoutDashboard, LockKeyhole, LogOut, MapPin, Menu, ReceiptText, ShieldCheck, Smartphone, Sparkles, Trash2, Trophy, UserRound, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BarChart3, Bell, BellOff, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, CreditCard, Download, Facebook, FileCheck2, LayoutDashboard, LockKeyhole, LogOut, MapPin, ReceiptText, ShieldCheck, Smartphone, Sparkles, Trash2, Trophy, UserRound, X } from 'lucide-react'
 import { ExpensesPage } from './ExpensesPage'
+import { CustomerNavIcon } from './CustomerNavIcon'
 import AnimatedBackground from './AnimatedBackground'
 import { AdminBookingVoucher, AdminVoucherManager, BookingVoucherEntry, type AppliedVoucher } from './BookingVouchers'
 import { supabase, type Booking, peso, hourLabel } from './lib/supabase'
@@ -186,7 +187,7 @@ function ActivePromoNotice(){
  return <aside className="active-promo-notice" aria-label="Special court promotion" aria-live="polite"><span className="active-promo-icon"><Sparkles size={18}/></span><div className="active-promo-title"><small>LIMITED-TIME OFFER</small><b>Special Promo Now!!</b></div><div className="active-promo-list">{active.map(schedule=><div className="active-promo-item" key={schedule.id}><b>Court {schedule.court_id} · {schedule.court_id===1?'The Basic':'The Pro'} · {peso(schedule.hourly_rate)}/hour</b><span>{dateLabel(schedule.start_date)} – {dateLabel(schedule.end_date)} · {hourLabel(schedule.start_hour)} – {hourLabel(schedule.end_hour)}</span></div>)}</div><BookLink className="active-promo-link" to="/book">See promo times <ArrowRight size={15}/></BookLink></aside>
 }
 
-function BookLink({to,className,children,ariaLabel}:{to:string;className?:string;children:React.ReactNode;ariaLabel?:string}){const showRules=useContext(BookingRulesContext);return <Link to={to} className={className} aria-label={ariaLabel} onClick={event=>{event.preventDefault();showRules(to)}}>{children}</Link>}
+function BookLink({to,className,children,ariaLabel}:{to:string;className?:string;children:React.ReactNode;ariaLabel?:string}){const showRules=useContext(BookingRulesContext);const location=useLocation();return <Link to={to} className={className} aria-current={location.pathname===to?"page":undefined} aria-label={ariaLabel} onClick={event=>{event.preventDefault();showRules(to)}}>{children}</Link>}
 function NavbarBookLink(){return <span className="nav-book-actions"><BookLink className="button button-dark nav-cta" to="/book">Book a court <ArrowUpRight size={16}/></BookLink></span>}
 
 const bookingRules=[
@@ -210,9 +211,8 @@ function BookingRulesDialog({onClose,onContinue,required=false}:{onClose:()=>voi
 
 function locationFromHash(){const id=window.location.hash.slice(1);return window.location.pathname==='/home'?(['home','courts','how-it-works','about-us','contact'].includes(id)?id:'home'):''}
 function Header({ user, admin, viewer=false, signOut, adminView=false }: { user: User | null; admin: boolean; viewer?:boolean; signOut: () => void; adminView?: boolean }) {
-  const [open, setOpen] = useState(false)
   const [activeSection,setActiveSection]=useState(()=>locationFromHash())
-  const [navIndicator,setNavIndicator]=useState<{x:number;y:number;width:number}|null>(null)
+  const [adminTabIndicator,setAdminTabIndicator]=useState<{x:number;y:number;width:number;height:number}|null>(null)
   const sectionNavRef=useRef<HTMLElement>(null)
   const navHoldUntil=useRef(0)
   const [clockNow,setClockNow]=useState(()=>new Date())
@@ -223,9 +223,38 @@ function Header({ user, admin, viewer=false, signOut, adminView=false }: { user:
   const aboutHref=location.pathname==='/home'?'#about-us':'/home#about-us'
   const contactHref=location.pathname==='/home'?'#contact':'/home#contact'
   const compactAdminHeader=adminView&&user&&(admin||viewer)
+  useLayoutEffect(()=>{
+    const nav=sectionNavRef.current
+    if((adminView&&!compactAdminHeader)||!nav){setAdminTabIndicator(null);return}
+    const measure=()=>{
+      const active=nav.querySelector<HTMLElement>('a[aria-current="page"],a[aria-current="location"]')
+      if(!active){setAdminTabIndicator(null);return}
+      // Convert rendered bounds back to the navigation's CSS pixels, including zoom.
+      const navRect=nav.getBoundingClientRect()
+      const tabRect=active.getBoundingClientRect()
+      const scaleX=navRect.width/nav.offsetWidth||1
+      const scaleY=navRect.height/nav.offsetHeight||1
+      const round=(value:number)=>Math.round(value*100)/100
+      const next={
+        x:round((tabRect.left-navRect.left)/scaleX-nav.clientLeft+nav.scrollLeft),
+        y:round((tabRect.top-navRect.top)/scaleY-nav.clientTop+nav.scrollTop),
+        width:round(tabRect.width/scaleX),
+        height:round(tabRect.height/scaleY)
+      }
+      setAdminTabIndicator(previous=>previous&&previous.x===next.x&&previous.y===next.y&&previous.width===next.width&&previous.height===next.height?previous:next)
+    }
+    let mounted=true
+    measure()
+    const observer=new ResizeObserver(measure)
+    observer.observe(nav)
+    nav.querySelectorAll('a').forEach(link=>observer.observe(link))
+    void document.fonts.ready.then(()=>{if(mounted)measure()})
+    window.addEventListener('resize',measure)
+    return()=>{mounted=false;observer.disconnect();window.removeEventListener('resize',measure)}
+  },[compactAdminHeader,adminView,location.pathname,activeSection,user])
   const sectionLinks=[['home','Home',homeHref],['courts','The courts',courtsHref],['how-it-works','How it works',howItWorksHref],['about-us','About us',aboutHref],['contact','Contact',contactHref]]
   useEffect(()=>{
-    if(location.pathname!=='/home'){setActiveSection('');setNavIndicator(null);return}
+    if(location.pathname!=='/home'){setActiveSection('');return}
     const fromHash=()=>{const id=window.location.hash.slice(1);setActiveSection(sectionLinks.some(([section])=>section===id)?id:'home');navHoldUntil.current=Date.now()+1000}
     fromHash()
     let frame=0
@@ -236,18 +265,11 @@ function Header({ user, admin, viewer=false, signOut, adminView=false }: { user:
     const timer=window.setTimeout(onScroll,1050)
     return()=>{window.removeEventListener('scroll',onScroll);window.removeEventListener('popstate',onPop);window.removeEventListener('hashchange',onPop);window.clearTimeout(timer);if(frame)window.cancelAnimationFrame(frame)}
   },[location.pathname,location.hash])
-  useEffect(()=>{
-    const nav=sectionNavRef.current
-    if(!nav||!activeSection){setNavIndicator(null);return}
-    let mounted=true
-    const measure=()=>{const label=nav.querySelector<HTMLElement>(`[data-nav-section="${activeSection}"] .nav-section-label`);if(!label||!label.getClientRects().length){setNavIndicator(null);return}let x=0,y=0;let node:HTMLElement|null=label;while(node&&node!==nav){x+=node.offsetLeft;y+=node.offsetTop;node=node.offsetParent as HTMLElement|null}if(node!==nav){setNavIndicator(null);return}setNavIndicator({x,y:y+label.offsetHeight+4,width:label.offsetWidth})}
-    measure();const observer=new ResizeObserver(measure);observer.observe(nav);nav.querySelectorAll('.nav-section-label').forEach(label=>observer.observe(label));void document.fonts.ready.then(()=>{if(mounted)measure()});window.addEventListener('resize',measure);return()=>{mounted=false;observer.disconnect();window.removeEventListener('resize',measure)}
-  },[activeSection,open,location.pathname])
   useEffect(()=>{if(!compactAdminHeader)return;const timer=window.setInterval(()=>setClockNow(new Date()),1000);return()=>window.clearInterval(timer)},[compactAdminHeader])
-  return <header className={`header${compactAdminHeader?' header-admin':''}`}>{compactAdminHeader?<div className="brand admin-brand-mark"><span className="brand-mark"><img src="/stag-base-logo.png" alt="Stag Base logo" /></span><span>Stag Base<span className="brand-dot">.</span><small>PICKLE HUB</small></span></div>:<Link to="/" className="brand"><span className="brand-mark"><img src="/stag-base-logo.png" alt="Stag Base logo" /></span><span>Stag Base<span className="brand-dot">.</span><small>PICKLE HUB</small></span></Link>}
-    {compactAdminHeader&&<div className="admin-current-datetime" aria-label="Current date and time"><span>{clockNow.toLocaleDateString('en-PH',{timeZone:'Asia/Manila',weekday:'long',month:'long',day:'numeric',year:'numeric'})}</span><b><Clock3 size={13}/>{clockNow.toLocaleTimeString('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit',second:'2-digit'})}</b></div>}
-    {!compactAdminHeader&&<button className="mobile-menu" onClick={() => setOpen(!open)} aria-label="Toggle navigation">{open ? <X /> : <Menu />}</button>}
-    <nav ref={sectionNavRef} className={`nav${open?' nav-open':''}${!compactAdminHeader&&(!user||!admin)?' nav-with-sections':''}`}>{compactAdminHeader?<>{admin?<><NavLink to="/admin" end title="Admin" aria-label="Admin"><LayoutDashboard size={15}/> Admin</NavLink><NavLink to="/admin/reports" title="Reports" aria-label="Reports"><BarChart3 size={15}/> Reports</NavLink><NavLink to="/admin/expenses" title="Expenses" aria-label="Expenses"><ReceiptText size={15}/> Expenses</NavLink></>:<NavLink to="/admin" title="Daily bookings" aria-label="Daily bookings"><LayoutDashboard size={15}/> Daily bookings</NavLink>}<button className="nav-login" title="Sign out" aria-label="Sign out" onClick={signOut}><LogOut size={15}/> Sign out</button></>:<>{(!user||!admin)&&sectionLinks.map(([id,label,href])=><a key={id} href={href} data-nav-section={id} aria-current={activeSection===id?'location':undefined} onClick={event=>{setOpen(false);if(location.pathname==='/home'){event.preventDefault();navHoldUntil.current=Date.now()+1000;setActiveSection(id);window.history.pushState({},'',href);smoothScrollToSection(id);window.setTimeout(()=>{navHoldUntil.current=0},1050)}}}><span className="nav-section-label">{label}</span></a>)}{user ? <>{!admin&&!viewer&&<NavLink to="/dashboard">My bookings</NavLink>}{admin && <NavLink to="/admin">Admin</NavLink>}<button className="nav-login" onClick={signOut}>Sign out</button>{!admin&&!viewer&&<NavbarBookLink/>}</> : <NavbarBookLink/>}</>}{activeSection&&navIndicator&&<span className="nav-active-indicator" aria-hidden="true" style={{width:navIndicator.width,transform:`translate(${navIndicator.x}px,${navIndicator.y}px)`}}/>}</nav>
+  return <header className={`header${adminView?' header-admin':' header-customer'}`}>{adminView?<div className="brand admin-brand-mark"><span className="brand-mark"><img src="/stag-base-logo.png" alt="Stag Base logo" /></span><span>Stag Base<span className="brand-dot">.</span><small>PICKLE HUB</small></span></div>:<Link to="/" className="brand"><span className="brand-mark"><img src="/stag-base-logo.png" alt="Stag Base logo" /></span><span>Stag Base<span className="brand-dot">.</span><small>PICKLE HUB</small></span></Link>}
+    {compactAdminHeader&&<div className="admin-current-datetime" aria-label="Current date and time"><span className="admin-date-long">{clockNow.toLocaleDateString('en-PH',{timeZone:'Asia/Manila',weekday:'long',month:'long',day:'numeric',year:'numeric'})}</span><span className="admin-date-short">{clockNow.toLocaleDateString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric'})}</span><b><Clock3 size={13}/>{clockNow.toLocaleTimeString('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit',second:'2-digit'})}</b></div>}
+    {(!adminView||compactAdminHeader)&&<nav ref={sectionNavRef} className={`nav${!compactAdminHeader&&(!user||!admin)?' nav-with-sections':''}`}>{compactAdminHeader?<>{admin?<><NavLink to="/admin" end title="Admin" aria-label="Admin"><LayoutDashboard size={15}/> Admin</NavLink><NavLink to="/admin/reports" title="Reports" aria-label="Reports"><BarChart3 size={15}/> Reports</NavLink><NavLink to="/admin/expenses" title="Expenses" aria-label="Expenses"><ReceiptText size={15}/> Expenses</NavLink></>:<NavLink to="/admin" title="Daily bookings" aria-label="Daily bookings"><LayoutDashboard size={15}/> Daily bookings</NavLink>}<button className="nav-login" title="Sign out" aria-label="Sign out" onClick={signOut}><LogOut size={15}/> Sign out</button></>:<>{(!user||!admin)&&sectionLinks.map(([id,label,href])=><a key={id} href={href} data-nav-section={id} aria-current={activeSection===id?'location':undefined} onClick={event=>{if(location.pathname==='/home'){event.preventDefault();navHoldUntil.current=Date.now()+1000;setActiveSection(id);window.history.pushState({},'',href);smoothScrollToSection(id);window.setTimeout(()=>{navHoldUntil.current=0},1050)}}}><CustomerNavIcon name={id}/><span className="nav-section-label">{label}</span></a>)}{user ? <>{!admin&&!viewer&&<NavLink to="/dashboard"><CustomerNavIcon name="bookings"/><span>My bookings</span></NavLink>}{admin && <NavLink to="/admin"><CustomerNavIcon name="admin"/><span>Admin</span></NavLink>}<button className="nav-login" onClick={signOut}><CustomerNavIcon name="sign-out"/><span>Sign out</span></button></> : null}</>}{adminTabIndicator&&<span className="admin-tab-glass" aria-hidden="true" style={{width:adminTabIndicator.width,height:adminTabIndicator.height,transform:"translate3d("+adminTabIndicator.x+"px,"+adminTabIndicator.y+"px,0)"}}/>}</nav>}
+    {!adminView&&(!user||(!admin&&!viewer))&&<NavbarBookLink/>}
   </header>
 }
 
