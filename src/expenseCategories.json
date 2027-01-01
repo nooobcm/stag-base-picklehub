@@ -1,0 +1,17 @@
+[
+  ["Utilities", "Expenses related to essential utility services used in operating STAG-BASE."],
+  ["Court Maintenance & Repairs", "Expenses for maintaining existing courts and repairing damaged court facilities or equipment."],
+  ["Court Improvements & Renovations", "Expenses for upgrading, improving, expanding, or renovating the pickleball facility."],
+  ["Sports Equipment & Accessories", "Purchases of sports equipment and accessories used by customers and the business."],
+  ["Cleaning & Sanitation", "Expenses for maintaining cleanliness, hygiene, and sanitation throughout the facility."],
+  ["Facility & Property Expenses", "Expenses related to the property, building, and general facility operations."],
+  ["Staff & Labor", "Payments and benefits provided to employees or individuals performing work for STAG-BASE."],
+  ["Office & Administrative Supplies", "Purchases of materials and supplies required for administrative and office operations."],
+  ["Marketing & Advertising", "Expenses incurred to promote STAG-BASE and attract customers."],
+  ["Technology & Subscriptions", "Expenses related to digital infrastructure, software, online services, and technology used by the business."],
+  ["Permits, Licenses & Legal Fees", "Payments required for business registration, legal compliance, permits, and professional services."],
+  ["Transportation & Delivery", "Expenses incurred when transporting people, purchasing supplies, or delivering business materials."],
+  ["Security & Safety", "Expenses related to protecting the facility, customers, employees, and business assets."],
+  ["Taxes & Financial Charges", "Taxes and financial charges incurred through business operations and financial transactions."],
+  ["Miscellaneous", "Other legitimate business expenses that do not belong to any of the predefined major categories."]
+]
