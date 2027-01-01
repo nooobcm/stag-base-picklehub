@@ -233,3 +233,25 @@
   .header-customer .nav .admin-tab-glass { border-radius: 999px; }
   .landing-page-active { scroll-padding-top: 160px; }
 }
+
+/* Section anchors must keep stable geometry while their contents reveal. */
+.landing-reveal-ready .landing-page > section,
+.landing-reveal-ready .landing-page > section.is-revealed {
+  transform: none;
+  transition: opacity .65s ease;
+}
+
+/* Touch browsers can retain :hover after a tap. Keep it local to fine pointers. */
+@media (hover: none), (pointer: coarse) {
+  .header-customer .nav > a:hover,
+  .header-customer .nav .nav-login:hover {
+    color: #52634f;
+  }
+  .header-customer .nav-with-sections > a[data-nav-section]:hover .nav-section-label {
+    color: inherit;
+  }
+  :root[data-theme="dark"] .header-customer .nav > a:hover,
+  :root[data-theme="dark"] .header-customer .nav .nav-login:hover {
+    color: #dbe9d7;
+  }
+}

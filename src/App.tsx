@@ -37,7 +37,41 @@ function saveActiveGuestHold(id:string,token:string){try{localStorage.setItem(ac
 function clearActiveGuestHold(id:string){const saved=readActiveGuestHold();if(saved?.id===id)localStorage.removeItem(activeGuestHoldKey)}
 let landingScrollFrame=0
 let landingScrollOriginalBehavior:string|null=null
-function smoothScrollToSection(id:string){const target=document.getElementById(id);if(!target)return;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){target.scrollIntoView({behavior:'auto',block:'start'});return}if(landingScrollFrame){window.cancelAnimationFrame(landingScrollFrame);landingScrollFrame=0;if(landingScrollOriginalBehavior!==null)document.documentElement.style.scrollBehavior=landingScrollOriginalBehavior}const startY=window.scrollY;const headerHeight=document.querySelector<HTMLElement>('.landing-page-active .header')?.offsetHeight||0;const endY=startY+target.getBoundingClientRect().top-headerHeight-12;const distance=endY-startY;const duration=Math.min(850,Math.max(500,Math.abs(distance)*0.45));landingScrollOriginalBehavior=document.documentElement.style.scrollBehavior;document.documentElement.style.scrollBehavior='auto';let startTime=0;const step=(time:number)=>{if(!startTime)startTime=time;const progress=Math.min(1,(time-startTime)/duration);const eased=progress<.5?4*progress*progress*progress:1-Math.pow(-2*progress+2,3)/2;window.scrollTo(0,startY+distance*eased);if(progress<1)landingScrollFrame=window.requestAnimationFrame(step);else{landingScrollFrame=0;document.documentElement.style.scrollBehavior=landingScrollOriginalBehavior||'';landingScrollOriginalBehavior=null}};landingScrollFrame=window.requestAnimationFrame(step)}
+function cancelLandingScroll(){
+  if(landingScrollFrame)window.cancelAnimationFrame(landingScrollFrame)
+  landingScrollFrame=0
+  if(landingScrollOriginalBehavior!==null)document.documentElement.style.scrollBehavior=landingScrollOriginalBehavior
+  landingScrollOriginalBehavior=null
+}
+function smoothScrollToSection(id:string){
+  const target=document.getElementById(id)
+  if(!target)return
+  cancelLandingScroll()
+  const headerHeight=document.querySelector<HTMLElement>('.landing-page-active .header')?.getBoundingClientRect().height||0
+  const startY=window.scrollY
+  const maxY=Math.max(0,document.documentElement.scrollHeight-window.innerHeight)
+  const endY=Math.max(0,Math.min(maxY,startY+target.getBoundingClientRect().top-headerHeight-12))
+  const distance=endY-startY
+  if(Math.abs(distance)<2)return
+  landingScrollOriginalBehavior=document.documentElement.style.scrollBehavior
+  document.documentElement.style.scrollBehavior='auto'
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    window.scrollTo(0,endY)
+    cancelLandingScroll()
+    return
+  }
+  const duration=Math.min(850,Math.max(500,Math.abs(distance)*0.45))
+  let startTime=0
+  const step=(time:number)=>{
+    if(!startTime)startTime=time
+    const progress=Math.min(1,(time-startTime)/duration)
+    const eased=progress<.5?4*progress**3:1-Math.pow(-2*progress+2,3)/2
+    window.scrollTo(0,startY+distance*eased)
+    if(progress<1)landingScrollFrame=window.requestAnimationFrame(step)
+    else cancelLandingScroll()
+  }
+  landingScrollFrame=window.requestAnimationFrame(step)
+}
 async function edgeFunctionErrorMessage(error:unknown){const fnError=error as {message?:string;context?:Response};const fallback=fnError?.message||'Could not send confirmation email.';if(fnError?.context&&typeof fnError.context.json==='function'){try{const body=await fnError.context.json() as {error?:string;message?:string};return body.error||body.message||fallback}catch{}}return fallback}
 async function sendBookingConfirmationEmail(bookingId:string){if(!supabase)return {error:new Error('Supabase is not configured.')};const {data,error:sessionError}=await supabase.auth.refreshSession();if(sessionError||!data.session)return {error:new Error('Your admin session expired. Sign out and sign in again, then retry.')};return supabase.functions.invoke('booking-confirmation-email',{body:{booking_id:bookingId},headers:{Authorization:`Bearer ${data.session.access_token}`}})}
 function GcashNumber(){const [copied,setCopied]=useState(false);async function copy(){try{await navigator.clipboard.writeText('09052692785');setCopied(true);window.setTimeout(()=>setCopied(false),1800)}catch{setCopied(false)}}return <div className="gcash-number-row"><div><small>GCASH NUMBER · M* AN***A S.</small><b>09052692785</b></div><button type="button" className="gcash-copy-button" onClick={copy}>{copied?<Check size={14}/>:<Copy size={14}/>} {copied?'Copied':'Copy number'}</button></div>}
@@ -63,7 +97,6 @@ export default function App() {
   const [entryRulesRequired,setEntryRulesRequired]=useState(isCustomerEntry)
   const openBookingRules=(path:string)=>{setEntryRulesRequired(false);setBookingRulesPath(path)}
   useEffect(()=>{document.documentElement.classList.toggle('customer-side-active',isCustomerPage);return()=>document.documentElement.classList.remove('customer-side-active')},[isCustomerPage])
-  useEffect(()=>{if(location.pathname!=='/home'||!location.hash)return;const sectionId=decodeURIComponent(location.hash.slice(1));window.requestAnimationFrame(()=>smoothScrollToSection(sectionId))},[location.pathname,location.hash])
   useEffect(()=>{
     if(!supabase||bookingRulesPath||!['/','/book'].includes(location.pathname))return
     const activeHold=readActiveGuestHold()
@@ -214,7 +247,8 @@ function Header({ user, admin, viewer=false, signOut, adminView=false }: { user:
   const [activeSection,setActiveSection]=useState(()=>locationFromHash())
   const [adminTabIndicator,setAdminTabIndicator]=useState<{x:number;y:number;width:number;height:number}|null>(null)
   const sectionNavRef=useRef<HTMLElement>(null)
-  const navHoldUntil=useRef(0)
+  const requestedSection=useRef<string|null>(null)
+  const navigate=useNavigate()
   const [clockNow,setClockNow]=useState(()=>new Date())
   const location=useLocation()
   const homeHref=location.pathname==='/home'?'#home':'/home#home'
@@ -254,21 +288,66 @@ function Header({ user, admin, viewer=false, signOut, adminView=false }: { user:
   },[compactAdminHeader,adminView,location.pathname,activeSection,user])
   const sectionLinks=[['home','Home',homeHref],['courts','The courts',courtsHref],['how-it-works','How it works',howItWorksHref],['about-us','About us',aboutHref],['contact','Contact',contactHref]]
   useEffect(()=>{
-    if(location.pathname!=='/home'){setActiveSection('');return}
-    const fromHash=()=>{const id=window.location.hash.slice(1);setActiveSection(sectionLinks.some(([section])=>section===id)?id:'home');navHoldUntil.current=Date.now()+1000}
-    fromHash()
-    let frame=0
-    const update=()=>{frame=0;if(Date.now()<navHoldUntil.current)return;const threshold=(document.querySelector('.header')?.getBoundingClientRect().height||68)+window.innerHeight*.25;let current='home';for(const [id] of sectionLinks){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=threshold)current=id}if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-3)current='contact';setActiveSection(current)}
-    const onScroll=()=>{if(!frame)frame=window.requestAnimationFrame(update)}
-    const onPop=()=>{fromHash();window.setTimeout(onScroll,1050)}
-    window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('popstate',onPop);window.addEventListener('hashchange',onPop)
-    const timer=window.setTimeout(onScroll,1050)
-    return()=>{window.removeEventListener('scroll',onScroll);window.removeEventListener('popstate',onPop);window.removeEventListener('hashchange',onPop);window.clearTimeout(timer);if(frame)window.cancelAnimationFrame(frame)}
+    if(location.pathname!=='/home'){
+      requestedSection.current=null
+      setActiveSection('')
+      return
+    }
+    const ids=['home','courts','how-it-works','about-us','contact']
+    const hash=window.location.hash.slice(1)
+    const target=ids.includes(hash)?hash:'home'
+    requestedSection.current=target
+    setActiveSection(target)
+    const frame=window.requestAnimationFrame(()=>smoothScrollToSection(target))
+    let scrollFrame=0
+    const update=()=>{
+      scrollFrame=0
+      if(requestedSection.current||landingScrollFrame)return
+      const headerHeight=document.querySelector('.header')?.getBoundingClientRect().height||0
+      const boundary=headerHeight+14
+      let current='home'
+      for(const id of ids){
+        const section=document.getElementById(id)
+        if(section&&section.getBoundingClientRect().top<=boundary)current=id
+      }
+      if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-3)current='contact'
+      setActiveSection(previous=>previous===current?previous:current)
+    }
+    const onScroll=()=>{if(!scrollFrame)scrollFrame=window.requestAnimationFrame(update)}
+    const interrupt=()=>{
+      if(!requestedSection.current&&!landingScrollFrame)return
+      requestedSection.current=null
+      cancelLandingScroll()
+      onScroll()
+    }
+    const onKey=(event:KeyboardEvent)=>{
+      if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key))interrupt()
+    }
+    const onPointer=(event:Event)=>{
+      if(!(event.target instanceof Element)||!event.target.closest('.header-customer'))interrupt()
+    }
+    window.addEventListener('scroll',onScroll,{passive:true})
+    window.addEventListener('wheel',interrupt,{passive:true})
+    window.addEventListener('touchstart',onPointer,{passive:true})
+    window.addEventListener('pointerdown',onPointer,{passive:true})
+    window.addEventListener('keydown',onKey)
+    window.addEventListener('resize',onScroll)
+    return()=>{
+      window.cancelAnimationFrame(frame)
+      if(scrollFrame)window.cancelAnimationFrame(scrollFrame)
+      cancelLandingScroll()
+      window.removeEventListener('scroll',onScroll)
+      window.removeEventListener('wheel',interrupt)
+      window.removeEventListener('touchstart',onPointer)
+      window.removeEventListener('pointerdown',onPointer)
+      window.removeEventListener('keydown',onKey)
+      window.removeEventListener('resize',onScroll)
+    }
   },[location.pathname,location.hash])
   useEffect(()=>{if(!compactAdminHeader)return;const timer=window.setInterval(()=>setClockNow(new Date()),1000);return()=>window.clearInterval(timer)},[compactAdminHeader])
   return <header className={`header${adminView?' header-admin':' header-customer'}`}>{adminView?<div className="brand admin-brand-mark"><span className="brand-mark"><img src="/stag-base-logo.png" alt="Stag Base logo" /></span><span>Stag Base<span className="brand-dot">.</span><small>PICKLE HUB</small></span></div>:<Link to="/" className="brand"><span className="brand-mark"><img src="/stag-base-logo.png" alt="Stag Base logo" /></span><span>Stag Base<span className="brand-dot">.</span><small>PICKLE HUB</small></span></Link>}
     {compactAdminHeader&&<div className="admin-current-datetime" aria-label="Current date and time"><span className="admin-date-long">{clockNow.toLocaleDateString('en-PH',{timeZone:'Asia/Manila',weekday:'long',month:'long',day:'numeric',year:'numeric'})}</span><span className="admin-date-short">{clockNow.toLocaleDateString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric'})}</span><b><Clock3 size={13}/>{clockNow.toLocaleTimeString('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit',second:'2-digit'})}</b></div>}
-    {(!adminView||compactAdminHeader)&&<nav ref={sectionNavRef} className={`nav${!compactAdminHeader&&(!user||!admin)?' nav-with-sections':''}`}>{compactAdminHeader?<>{admin?<><NavLink to="/admin" end title="Admin" aria-label="Admin"><LayoutDashboard size={15}/> Admin</NavLink><NavLink to="/admin/reports" title="Reports" aria-label="Reports"><BarChart3 size={15}/> Reports</NavLink><NavLink to="/admin/expenses" title="Expenses" aria-label="Expenses"><ReceiptText size={15}/> Expenses</NavLink></>:<NavLink to="/admin" title="Daily bookings" aria-label="Daily bookings"><LayoutDashboard size={15}/> Daily bookings</NavLink>}<button className="nav-login" title="Sign out" aria-label="Sign out" onClick={signOut}><LogOut size={15}/> Sign out</button></>:<>{(!user||!admin)&&sectionLinks.map(([id,label,href])=><a key={id} href={href} data-nav-section={id} aria-current={activeSection===id?'location':undefined} onClick={event=>{if(location.pathname==='/home'){event.preventDefault();navHoldUntil.current=Date.now()+1000;setActiveSection(id);window.history.pushState({},'',href);smoothScrollToSection(id);window.setTimeout(()=>{navHoldUntil.current=0},1050)}}}><CustomerNavIcon name={id}/><span className="nav-section-label">{label}</span></a>)}{user ? <>{!admin&&!viewer&&<NavLink to="/dashboard"><CustomerNavIcon name="bookings"/><span>My bookings</span></NavLink>}{admin && <NavLink to="/admin"><CustomerNavIcon name="admin"/><span>Admin</span></NavLink>}<button className="nav-login" onClick={signOut}><CustomerNavIcon name="sign-out"/><span>Sign out</span></button></> : null}</>}{adminTabIndicator&&<span className="admin-tab-glass" aria-hidden="true" style={{width:adminTabIndicator.width,height:adminTabIndicator.height,transform:"translate3d("+adminTabIndicator.x+"px,"+adminTabIndicator.y+"px,0)"}}/>}</nav>}
+    {(!adminView||compactAdminHeader)&&<nav ref={sectionNavRef} className={`nav${!compactAdminHeader&&(!user||!admin)?' nav-with-sections':''}`}>{compactAdminHeader?<>{admin?<><NavLink to="/admin" end title="Admin" aria-label="Admin"><LayoutDashboard size={15}/> Admin</NavLink><NavLink to="/admin/reports" title="Reports" aria-label="Reports"><BarChart3 size={15}/> Reports</NavLink><NavLink to="/admin/expenses" title="Expenses" aria-label="Expenses"><ReceiptText size={15}/> Expenses</NavLink></>:<NavLink to="/admin" title="Daily bookings" aria-label="Daily bookings"><LayoutDashboard size={15}/> Daily bookings</NavLink>}<button className="nav-login" title="Sign out" aria-label="Sign out" onClick={signOut}><LogOut size={15}/> Sign out</button></>:<>{(!user||!admin)&&sectionLinks.map(([id,label,href])=><a key={id} href={href} data-nav-section={id} aria-current={activeSection===id?'location':undefined} onClick={event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();requestedSection.current=id;setActiveSection(id);if(location.pathname==='/home'&&location.hash==='#'+id){smoothScrollToSection(id)}else navigate('/home#'+id)}}><CustomerNavIcon name={id}/><span className="nav-section-label">{label}</span></a>)}{user ? <>{!admin&&!viewer&&<NavLink to="/dashboard"><CustomerNavIcon name="bookings"/><span>My bookings</span></NavLink>}{admin && <NavLink to="/admin"><CustomerNavIcon name="admin"/><span>Admin</span></NavLink>}<button className="nav-login" onClick={signOut}><CustomerNavIcon name="sign-out"/><span>Sign out</span></button></> : null}</>}{adminTabIndicator&&<span className="admin-tab-glass" aria-hidden="true" style={{width:adminTabIndicator.width,height:adminTabIndicator.height,transform:"translate3d("+adminTabIndicator.x+"px,"+adminTabIndicator.y+"px,0)"}}/>}</nav>}
     {!adminView&&(!user||(!admin&&!viewer))&&<NavbarBookLink/>}
   </header>
 }

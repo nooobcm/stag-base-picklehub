@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>STAG-BASE navigation browser check</title>
+<pre id="results">Running navigation checks…</pre>
+<img hidden src="/__navigation_check_wait" alt="">
+<iframe id="app" title="Local navigation test" width="320" height="700" src="/home#home"></iframe>
+<script>
+const frame = document.getElementById('app')
+const output = document.getElementById('results')
+const results = []
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
+const check = (ok, message) => results.push((ok ? 'PASS ' : 'FAIL ') + message)
+const doc = () => frame.contentDocument
+const win = () => frame.contentWindow
+const tab = id => doc().querySelector('[data-nav-section="' + id + '"]')
+async function ready() {
+  for (let i = 0; i < 100; i++) {
+    if (tab('home')) return
+    await delay(100)
+  }
+  throw Error('Navigation did not load')
+}
+async function select(id, width) {
+  tab(id).click()
+  await delay(1100)
+  const active = [...doc().querySelectorAll('[data-nav-section][aria-current="location"]')]
+  check(active.length === 1 && active[0] === tab(id), width + ' selects only ' + id)
+  const section = doc().getElementById(id)
+  const header = doc().querySelector('.header').getBoundingClientRect().height
+  const max = doc().documentElement.scrollHeight - win().innerHeight
+  const desired = Math.max(0, Math.min(max, win().scrollY + section.getBoundingClientRect().top - header - 12))
+  check(Math.abs(win().scrollY - desired) < 4, width + ' displays ' + id)
+  const positions = []
+  for (let i = 0; i < 5; i++) {
+    positions.push(win().scrollY)
+    await delay(60)
+  }
+  check(Math.max(...positions) - Math.min(...positions) < 3, width + ' stays stable at ' + id)
+}
+async function run() {
+  await ready()
+  const agree = doc().querySelector('.booking-rules-footer button')
+  if (agree) { agree.click(); await delay(300) }
+  for (const width of [320, 390, 1200]) {
+    frame.width = width
+    await delay(300)
+    await select('home', width)
+    await select('about-us', width)
+    await select('how-it-works', width)
+    await select('about-us', width)
+    tab('about-us').click()
+    tab('about-us').click()
+    await delay(1100)
+    check(tab('about-us').getAttribute('aria-current') === 'location', width + ' repeated taps')
+    win().dispatchEvent(new (win().Event)('touchstart', {bubbles:true}))
+    const section = doc().getElementById('how-it-works')
+    const header = doc().querySelector('.header')
+    win().scrollTo({top: win().scrollY + section.getBoundingClientRect().top - header.getBoundingClientRect().height - 10, behavior:'instant'})
+    await delay(400)
+    check(tab('how-it-works').getAttribute('aria-current') === 'location', width + ' manual scroll')
+  }
+}
+run().catch(error => results.push('ERROR ' + error.message)).finally(() => {
+  output.textContent = results.join('\n') + '\nCHECKS COMPLETE'
+})
+</script>
